@@ -170,7 +170,6 @@ Item {
             implicitWidth: Tokens.sizes.dashboard.logoSize
             implicitHeight: Tokens.sizes.dashboard.logoSize
             topColour: Colours.palette.m3primary
-            bottomColour: Colours.palette.m3onPrimaryContainer
         }
     }
 

@@ -1,29 +1,27 @@
-<h1 align=center>MiDnight Shell</h1>
-
-<!-- test pkgit -->
-
 <div align=center>
 
-![GitHub last commit](https://img.shields.io/github/last-commit/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=9ccbfb)
-![GitHub Repo stars](https://img.shields.io/github/stars/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=b9c8da)
-![GitHub repo size](https://img.shields.io/github/repo-size/dim-ghub/midnight-shell?style=for-the-badge&labelColor=101418&color=d3bfe6)
-[![Discord invite](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscordapp.com%2Fapi%2Finvites%2FBGDCFCmMBk%3Fwith_counts%3Dtrue&query=approximate_member_count&style=for-the-badge&logo=discord&logoColor=ffffff&label=discord&labelColor=101418&color=96f1f1&link=https%3A%2F%2Fdiscord.gg%2FBGDCFCmMBk)](https://discord.gg/BGDCFCmMBk)
+<img src="assets/logo.svg" width="180" alt="Nyxelia logo">
+
+# Nyxelia Shell
+
+A night-themed desktop shell for Hyprland, continuing MiDNight and kept in sync with Caelestia.
 
 </div>
 
-> [!WARNING]
-> This project is no longer being maintained by me. I have started work on my own rust based shell. As soon as it is publicly available, you may find it [here](https://github.com/Kiite-Org/KiiteShell).
+Nyxelia is a fork of [MiDNight Shell](https://github.com/dim-ghub/midnight-shell) by DiM, which was discontinued and is
+itself a fork of [Caelestia Shell](https://github.com/caelestia-dots/shell). It keeps MiDNight's features and merges in
+Caelestia's updates. Currently synced with **Caelestia Shell v2.6.0**.
 
 > [!NOTE]
-> This is a fork of the official [caelestia-shell](https://github.com/caelestia-dots/shell) with additional features. All new features are listed below.
+> The config folder (`~/.config/caelestia`), the IPC names and the `caelestia` command are unchanged, so existing
+> Caelestia and MiDNight setups keep working. `nyxelia` is an alias for the `caelestia` command.
 
+> [!IMPORTANT]
+> Please report problems [here](https://github.com/toi2/nyxelia-shell/issues), not to MiDNight or Caelestia.
 
-https://github.com/user-attachments/assets/774a8872-4d95-45b9-a4b6-409d8394dadc
+## Features
 
-
-## Fork Features
-
-This fork adds the following features on top of the official shell:
+On top of everything in Caelestia Shell:
 
 - **Launchers**: Emoji Picker, Clipboard History, Window Switcher, and Hyprland Keybinds.
 - **Wallpapers**: GIF/video support with auto-pause, plus Wallhaven integration.
@@ -40,15 +38,26 @@ This fork adds the following features on top of the official shell:
 
 ## Installation
 
-> [!NOTE]
-> This repository is a **FORK**, and can be out of date or have missing features from the [main repo](https://github.com/caelestia-dots/caelestia).
-> This fork is available at [dim-ghub/midnight-shell](https://github.com/dim-ghub/midnight-shell).
+### Arch Linux
 
-### Arch Linux (this fork)
+Nyxelia replaces the Caelestia and MiDNight packages. Some dependencies are in the AUR, so install those first with an
+AUR helper, then build the CLI and the shell:
+
+```sh
+paru -S --needed quickshell-git libcava qt6-m3shapes
+
+git clone https://github.com/toi2/nyxelia-cli.git
+(cd nyxelia-cli/packaging && makepkg -si)
+
+git clone https://github.com/toi2/nyxelia-shell.git
+(cd nyxelia-shell/packaging && makepkg -si)
+```
+
+Then start it with `nyxelia shell -d`.
 
 <details><summary id="dependencies">Dependencies</summary>
 
--   [`midnight-cli` (this fork is recommended and required for some features to work)](https://github.com/dim-ghub/midnight-cli)
+-   [`nyxelia-cli`](https://github.com/toi2/nyxelia-cli)
 -   [`quickshell-git`](https://quickshell.outfoxxed.me) - this has to be the git version, not the latest tagged version
 -   [`ddcutil`](https://github.com/rockowitz/ddcutil)
 -   [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
@@ -69,94 +78,9 @@ Build dependencies:
 -   [`cmake`](https://gitlab.kitware.com/cmake/cmake)
 -   [`ninja`](https://github.com/ninja-build/ninja)
 </details>
-
-**To install the shell, you can either use [pkgit](https://git.symlinx.net/pkgit) or the [AUR package](https://aur.archlinux.org/packages/midnight-shell-git)**
-
-Using `pkgit`:
-
-Install [`pkgit`](https://git.symlinx.net/pkgit) (also available on the AUR as [`pkgit-git`](https://aur.archlinux.org/packages/pkgit-git)).
-
-Then you can simply install the shell directly from GitHub without cloning it:
-
-```sh
-pkgit -i https://github.com/dim-ghub/midnight-shell
-```
-
-
-Using `AUR`
-```sh
-paru -S midnight-shell-git
-# or yay -S midnight-shell-git
-```
-
-> [!NOTE]
-> The recommended way to fully install MiDnight Shell is using [MiDnight CLI](https://github.com/dim-ghub/midnight-cli)'s command "`caelestia install`".
-
-#### Manual installation
-
-To install the shell manually, install all dependencies and clone **this fork** to `$XDG_CONFIG_HOME/quickshell/caelestia`.
-Then simply build and install using `cmake`:
-
-```sh
-cd $XDG_CONFIG_HOME/quickshell
-git clone https://github.com/dim-ghub/midnight-shell.git caelestia
-
-cd caelestia
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
-cmake --build build
-sudo cmake --install build
-```
-
-> [!TIP]
-> You can customise the installation location via the CMake flags `INSTALL_LIBDIR`, `INSTALL_QMLDIR`, and
-> `INSTALL_QSCONFDIR` for the libraries (e.g. the version helper), QML plugin, and Quickshell config directories
-> respectively. If you set the `INSTALL_LIBDIR` flag, the `CAELESTIA_LIB_DIR` variable must also be set to
-> the same directory in your system's environment.
->
-> For example, installing to `~/.config/quickshell/caelestia` for easy local changes:
->
-> ```sh
-> mkdir -p ~/.config/quickshell/caelestia
-> cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QSCONFDIR="$HOME/.config/quickshell/caelestia"
-> cmake --build build
-> sudo cmake --install build
-> sudo chown -R $USER ~/.config/quickshell/caelestia
-> ```
-
 ### Nix
-> [!WARNING]
-> This repository has limited/no support for NixOS! Proceed at your own risk.
 
-You can run the shell directly via `nix run`:
-
-```sh
-nix run github:dim-ghub/midnight-shell
-```
-
-Or add it to your system configuration:
-
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-
-    midnight-shell = {
-      url = "github:dim-ghub/midnight-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-}
-```
-
-The package is available as `midnight-shell.packages.<system>.default`, which can be added to your
-`environment.systemPackages`, `users.users.<username>.packages`, `home.packages` if using home-manager,
-or a devshell. The shell can then be run via `midnight-shell`.
-
-> [!TIP]
-> The default package does not have the CLI enabled by default, which is required for full funcionality.
-> To enable the CLI, use the `with-cli` package.
-
-For home-manager, you can also use the MiDnight's home manager module (explained in [home manager module](#home-manager-module)) that installs and configures the shell and the CLI.
+The Nix files are inherited from upstream and have not been tested with Nyxelia.
 
 ## Components
 
@@ -300,29 +224,17 @@ Use `caelestia wallpaper -h` for more info about this command.
 
 ## Updating
 
-### Packaged install (AUR)
-
-If you installed via `pkgit`, you can update using `pkgit -u`.
-> [!NOTE]
-> If `pkgit -u` fails to update the shell for any reason, run `pkgit -fi midnight-shell`. If that command throws an error, simply run it again.
-
-If installed manually, pull the latest changes and re-run the installation:
-
 ```sh
-cd $XDG_CONFIG_HOME/quickshell/caelestia
+cd nyxelia-shell
 git pull
-pkgit -i .
+cd packaging && makepkg -si
 ```
 
 ## Uninstalling
 
-To cleanly uninstall the shell and its components, simply run `pkgit`'s uninstall command:
-
 ```sh
-pkgit -r midnight-shell
+sudo pacman -Rs nyxelia-shell nyxelia-cli
 ```
-
-or your AUR helper's uninstall command.
 
 ## Configuring
 
@@ -1456,6 +1368,13 @@ the launcher only shows an odd number of wallpapers at one time. If you only hav
 
 ## Credits
 
+Nyxelia exists because of two projects, and most of its code is theirs:
+
+-   [MiDNight Shell](https://github.com/dim-ghub/midnight-shell) by DiM, the fork Nyxelia continues
+-   [Caelestia Shell](https://github.com/caelestia-dots/shell) by soramane and contributors, where it all started
+
+The rest of this section is from the original Caelestia README.
+
 Thanks to the Hyprland Discord community (especially the homies in #rice-discussion) for all the help and suggestions
 for improving these dots!
 
@@ -1468,16 +1387,6 @@ which helped me a lot with learning how to use Quickshell.
 Finally, another thank you to all the configs I took inspiration from (only one for now):
 
 -   [Axenide/Ax-Shell](https://github.com/Axenide/Ax-Shell)
-
-## Stonks 📈
-
-<a href="https://www.star-history.com/#dim-ghub/midnight-shell&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=dim-ghub/midnight-shell&type=Date" />
- </picture>
-</a>
 
 [dots-repo]: https://github.com/caelestia-dots/caelestia
 [discord]: https://caelestiashell.com/discord

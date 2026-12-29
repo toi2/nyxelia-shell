@@ -13,7 +13,7 @@ package_name = "caelestia-shell"
 package_version = get_version()
 global_dependencies = {
     caelestia_cli = {
-        url = "https://github.com/dim-ghub/caelestia-cli.git",
+        url = "https://github.com/toi2/nyxelia-cli.git",
         target = "default"
     }
 }

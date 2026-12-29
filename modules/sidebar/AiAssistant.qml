@@ -436,8 +436,7 @@ Item {
             var key = GlobalConfig.ai.openRouterApiKey || "";
             if (key) {
                 xhr.setRequestHeader("Authorization", "Bearer " + key);
-                xhr.setRequestHeader("HTTP-Referer", "https://github.com/dim-ghub/midnight-shell");
-                xhr.setRequestHeader("X-Title", "midnight-shell");
+                xhr.setRequestHeader("X-Title", "Nyxelia Shell");
             }
         } else if (providerId === "openclaw") {
             var token = GlobalConfig.ai.openClawToken || "";
@@ -839,8 +838,7 @@ Item {
             var orKey = GlobalConfig.ai.openRouterApiKey || "";
             if (orKey) {
                 xhr.setRequestHeader("Authorization", "Bearer " + orKey);
-                xhr.setRequestHeader("HTTP-Referer", "https://github.com/dim-ghub/midnight-shell");
-                xhr.setRequestHeader("X-Title", "midnight-shell");
+                xhr.setRequestHeader("X-Title", "Nyxelia Shell");
             }
         } else {
             var ocToken = GlobalConfig.ai.openClawToken || "";
@@ -1351,7 +1349,7 @@ Item {
 
         if (provider === "openclaw") {
             // Ties the OpenClaw agent session to this conversation
-            requestBody["user"] = currentChatId || "midnight-shell-session";
+            requestBody["user"] = currentChatId || "nyxelia-shell-session";
         }
         
         if (enableTools) {
@@ -1461,8 +1459,7 @@ Item {
             var orKey = GlobalConfig.ai.openRouterApiKey || "";
             if (orKey) {
                 xhr.setRequestHeader("Authorization", "Bearer " + orKey);
-                xhr.setRequestHeader("HTTP-Referer", "https://github.com/dim-ghub/midnight-shell");
-                xhr.setRequestHeader("X-Title", "midnight-shell");
+                xhr.setRequestHeader("X-Title", "Nyxelia Shell");
             }
         } else if (provider === "openclaw") {
             var ocToken = GlobalConfig.ai.openClawToken || "";
