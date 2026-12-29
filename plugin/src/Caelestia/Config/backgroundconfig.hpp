@@ -6,7 +6,7 @@
 #include "common.hpp"
 #include "enums.hpp"
 
-namespace caelestia::config {
+namespace caelestia::shell::config {
 
 using Qt::StringLiterals::operator""_s;
 
@@ -46,6 +46,7 @@ class BackgroundVisualiser : public settings::ObjectNode {
     CONFIG_PROPERTY(QString, renderer, QStringLiteral("gpu"))
     CONFIG_PROPERTY(qreal, rounding, 1)
     CONFIG_PROPERTY(qreal, spacing, 1)
+    CONFIG_PROPERTY(qreal, centerGap, 0.2)
 };
 
 class DesktopLyricsBackground : public settings::ObjectNode {
@@ -98,4 +99,4 @@ class BackgroundConfig : public settings::ObjectNode {
     CONFIG_SUBOBJECT(BackgroundVisualiser, visualiser)
 };
 
-} // namespace caelestia::config
+} // namespace caelestia::shell::config

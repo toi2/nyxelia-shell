@@ -3,7 +3,7 @@
 #include <qobject.h>
 #include <qqmlintegration.h>
 
-namespace caelestia::config {
+namespace caelestia::shell::config {
 
 #define ENUM(Name, ...)                                                                                                \
     namespace Name {                                                                                                   \
@@ -26,6 +26,7 @@ ENUM(NotifsFullscreen, On, Off)
 ENUM(TemperatureUnit, Auto, Celsius, Fahrenheit, Kelvin)
 ENUM(DataUnit, Binary, Decimal)
 ENUM(ClockFormat, Auto, TwelveHour, TwentyFourHour)
+ENUM(FaceAuthProvider, Howdy, Visage)
 ENUM(WallpaperTransition,
     // clang-format off
     ChromaticBloom,
@@ -60,4 +61,4 @@ ENUM(WallpaperTransition,
 
 #undef ENUM
 
-} // namespace caelestia::config
+} // namespace caelestia::shell::config

@@ -8,7 +8,7 @@
 #include "config/anim.hpp"
 #include "config/rootnodes.hpp"
 
-namespace caelestia::shaders {
+namespace caelestia::shell::shaders {
 
 struct TransitionShader {
     Q_GADGET
@@ -29,8 +29,10 @@ class Shaders : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 
+    Q_PROPERTY(QUrl passthrough READ passthrough CONSTANT)
+
 #define TRANSITION(name, file, durationName, easingCurve)                                                              \
-    Q_PROPERTY(caelestia::shaders::TransitionShader name READ name CONSTANT)                                           \
+    Q_PROPERTY(caelestia::shell::shaders::TransitionShader name READ name CONSTANT)                                    \
                                                                                                                        \
 public:                                                                                                                \
     [[nodiscard]] static TransitionShader name() {                                                                     \
@@ -77,6 +79,8 @@ private:
 public:
     explicit Shaders(QObject* parent = nullptr)
         : QObject(parent) {};
+
+    [[nodiscard]] static QUrl passthrough() { return QStringLiteral("qrc:/shaders/passthrough.vert.qsb"); }
 };
 
-} // namespace caelestia::shaders
+} // namespace caelestia::shell::shaders

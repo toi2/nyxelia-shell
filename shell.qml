@@ -42,8 +42,10 @@ ShellRoot {
 
     Drawers {}
     AreaPicker {}
-    Lock {
-        id: lock
+
+    Loader {
+        active: Config.lock.enabled
+        sourceComponent: Lock {}
     }
     PolkitModule {}
     UnmaintainedNotice {}
@@ -60,9 +62,7 @@ ShellRoot {
     BatteryMonitor {}
     GameMode {}
     IdleInhibit {}
-    IdleMonitors {
-        lock: lock
-    }
+    IdleMonitors {}
     BluetoothReconnect {}
 
     Component.onCompleted: {

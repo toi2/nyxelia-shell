@@ -52,7 +52,7 @@ Variants {
                 opacity: (item && item.weActive) ? 0 : 1
 
                 sourceComponent: Wallpaper {
-                    screen: win.modelData
+                    screen: win.screen
                 }
             }
 

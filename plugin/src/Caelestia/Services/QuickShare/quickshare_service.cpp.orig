@@ -9,7 +9,7 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 
-namespace caelestia::services {
+namespace caelestia::shell::services {
 
 QuickShareService::QuickShareService(QObject* parent)
     : QObject(parent), m_discovery(new QuickShareDiscovery(this)), m_server(new QTcpServer(this)) {
@@ -214,4 +214,4 @@ void QuickShareService::saveHistory() {
     }
 }
 
-} // namespace caelestia::services
+} // namespace caelestia::shell::services

@@ -68,8 +68,8 @@ ColumnLayout {
         Layout.topMargin: Tokens.spacing.small
         Layout.rightMargin: Tokens.padding.extraSmall
         text: {
-            const devices = Bluetooth.devices.values; // qmllint disable unresolved-type
-            const connected = devices.filter(d => d.connected).length;
+            const devices = Bluetooth.devices.values;
+            const connected = devices.reduce((total, d) => total + d.connected, 0);
             if (connected > 0)
                 // TRANSLATORS: %n = total paired devices, %1 = how many of them are connected
                 return Tr.trN("%n device available (%1 connected)", "%n devices available (%1 connected)", devices.length).arg(connected);
@@ -81,7 +81,8 @@ ColumnLayout {
 
     Repeater {
         model: ScriptModel {
-            values: [...Bluetooth.devices.values].sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)).slice(0, 5) // qmllint disable unresolved-type
+            // Connected/paired devices first, then devices that report their own name, and unnamed ones last
+            values: [...Bluetooth.devices.values].sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || (!a.deviceName - !b.deviceName) || a.name.localeCompare(b.name)).slice(0, 5)
         }
 
         RowLayout {
@@ -182,7 +183,7 @@ ColumnLayout {
             Loader {
                 visible: status === Loader.Ready
                 asynchronous: true
-                active: device.modelData.bonded
+                active: device.modelData.paired
                 sourceComponent: Item {
                     implicitWidth: connectBtn.implicitWidth
                     implicitHeight: connectBtn.implicitHeight

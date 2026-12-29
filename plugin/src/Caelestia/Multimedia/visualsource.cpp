@@ -1,18 +1,41 @@
 #include "visualsource.hpp"
 
+#include <qcoreevent.h>
 #include <qmimedatabase.h>
 #include <qquickwindow.h>
+#include <qscopeguard.h>
 #include <qvideosink.h>
 
 #include "imagecache.hpp"
+#include "ktxencoder.hpp"
 
-namespace caelestia::multimedia {
+namespace caelestia::shell::multimedia {
 
 using Qt::StringLiterals::operator""_s;
+
+namespace {
+
+constexpr int k_easeDuration = 200;
+constexpr qreal k_minRate = 0.1;
+
+} // namespace
 
 VisualSource::VisualSource(QObject* parent)
     : QObject(parent) {
     m_player.setLoops(QMediaPlayer::Infinite);
+    QObject::connect(&m_player, &QMediaPlayer::mediaStatusChanged, this, &VisualSource::onMediaStatusChanged);
+
+    m_rateAnim.setDuration(k_easeDuration);
+    QObject::connect(&m_rateAnim, &QVariantAnimation::valueChanged, this, [this](const QVariant& rate) {
+        m_player.setPlaybackRate(rate.toReal());
+    });
+    QObject::connect(&m_rateAnim, &QVariantAnimation::finished, this, &VisualSource::onEaseFinished);
+
+    m_unloadTimer.setSingleShot(true);
+    QObject::connect(&m_unloadTimer, &QTimer::timeout, this, [this] {
+        m_position = m_player.position();
+        unload();
+    });
 }
 
 VisualSource::Type VisualSource::type() const {
@@ -21,6 +44,14 @@ VisualSource::Type VisualSource::type() const {
 
 bool VisualSource::videoReady() const {
     return m_videoReady;
+}
+
+QSize VisualSource::sourceSize() const {
+    return m_sourceSize;
+}
+
+QRectF VisualSource::imageRect() const {
+    return m_imageRect;
 }
 
 QUrl VisualSource::imagePath() const {
@@ -39,10 +70,17 @@ void VisualSource::setSource(const QString& source) {
     emit sourceChanged();
 
     const auto path = localPath();
-    const auto mime = path.isEmpty() ? QString() : QMimeDatabase().mimeTypeForFile(path).name();
+    const auto provider = QUrl(m_source).scheme() == u"image"_s;
+    const auto mime = path.isEmpty() || provider ? QString() : QMimeDatabase().mimeTypeForFile(path).name();
+    // We don't use the mime type for svg checking because Qt doesn't.
+    // See QQuickPixmap::isScalableImageFormat.
+    const auto prettyPath = QUrl(m_source).path(QUrl::PrettyDecoded);
+    m_scalable =
+        provider || prettyPath.endsWith(u"svg"_s) || prettyPath.endsWith(u"svgz"_s) || prettyPath.endsWith(u"pdf"_s);
+
     if (mime.startsWith(u"video/"_s))
         setType(Type::Live);
-    else if (mime.startsWith(u"image/"_s))
+    else if (provider || mime.startsWith(u"image/"_s) || mime == u"application/pdf"_s)
         setType(Type::Still);
     else
         setType(Type::Unknown);
@@ -50,6 +88,9 @@ void VisualSource::setSource(const QString& source) {
     ++m_generation;
     setVideoReady(false);
     m_key.clear();
+    m_textureSize = {};
+    m_preview.clear();
+    m_position = 0;
     refresh();
     syncPlayer();
 }
@@ -65,6 +106,18 @@ void VisualSource::setPlaying(bool playing) {
     m_playing = playing;
     emit playingChanged();
     syncPlayer();
+}
+
+int VisualSource::unloadDelay() const {
+    return m_unloadTimer.interval();
+}
+
+void VisualSource::setUnloadDelay(int unloadDelay) {
+    if (m_unloadTimer.interval() == unloadDelay)
+        return;
+
+    m_unloadTimer.setInterval(unloadDelay);
+    emit unloadDelayChanged();
 }
 
 VisualSource::FillMode VisualSource::fillMode() const {
@@ -121,7 +174,6 @@ void VisualSource::setSizeSource(QQuickItem* sizeSource) {
 
     if (m_sizeSource)
         QObject::disconnect(m_sizeSource, nullptr, this, nullptr);
-    QObject::disconnect(m_windowConn);
 
     m_sizeSource = sizeSource;
     emit sizeSourceChanged();
@@ -130,9 +182,14 @@ void VisualSource::setSizeSource(QQuickItem* sizeSource) {
         QObject::connect(m_sizeSource, &QQuickItem::widthChanged, this, &VisualSource::refresh);
         QObject::connect(m_sizeSource, &QQuickItem::heightChanged, this, &VisualSource::refresh);
         QObject::connect(m_sizeSource, &QQuickItem::windowChanged, this, &VisualSource::watchWindow);
-        watchWindow(m_sizeSource->window());
     }
-    refresh();
+    watchWindow(m_sizeSource ? m_sizeSource->window() : nullptr);
+}
+
+bool VisualSource::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::DevicePixelRatioChange)
+        refresh();
+    return QObject::eventFilter(watched, event);
 }
 
 void VisualSource::setType(Type type) {
@@ -151,6 +208,40 @@ void VisualSource::setVideoReady(bool videoReady) {
     emit videoReadyChanged();
 }
 
+void VisualSource::setSourceSize(const QSize& sourceSize) {
+    if (m_sourceSize == sourceSize)
+        return;
+
+    m_sourceSize = sourceSize;
+    emit sourceSizeChanged();
+}
+
+// Covers the item unless a crop can map the texture 1:1 onto device pixels
+void VisualSource::updateImageRect() {
+    QRectF rect;
+    if (m_sizeSource) {
+        const auto size = m_sizeSource->size();
+        const auto* window = m_sizeSource->window();
+        rect.setSize(size);
+
+        if (window && !m_textureSize.isEmpty() && m_fillMode == FillMode::PreserveAspectCrop) {
+            const auto dpr = window->devicePixelRatio();
+            // Truncate the overflow like the cached crop does
+            const QPoint origin(
+                qRound((size.width() * dpr - m_bucket.width()) / 2) - (m_textureSize.width() - m_bucket.width()) / 2,
+                qRound((size.height() * dpr - m_bucket.height()) / 2) -
+                    (m_textureSize.height() - m_bucket.height()) / 2);
+            rect = QRectF(QPointF(origin) / dpr, QSizeF(m_textureSize) / dpr);
+        }
+    }
+
+    if (m_imageRect == rect)
+        return;
+
+    m_imageRect = rect;
+    emit imageRectChanged();
+}
+
 void VisualSource::setImagePath(const QUrl& imagePath) {
     if (m_imagePath == imagePath)
         return;
@@ -161,15 +252,31 @@ void VisualSource::setImagePath(const QUrl& imagePath) {
 
 void VisualSource::watchWindow(QQuickWindow* window) {
     QObject::disconnect(m_windowConn);
-    if (window)
+    if (m_window)
+        m_window->removeEventFilter(this);
+
+    m_window = window;
+    if (window) {
         m_windowConn = QObject::connect(window, &QWindow::screenChanged, this, &VisualSource::refresh);
+        window->installEventFilter(this);
+    }
     refresh();
 }
 
 void VisualSource::refresh() {
+    const auto updateRect = qScopeGuard([this] {
+        updateImageRect();
+    });
+
     const auto path = localPath();
-    if (path.isEmpty() || m_type == Type::Unknown || !m_sizeSource) {
+    if (path.isEmpty()) {
         setImagePath({});
+        return;
+    }
+
+    if (!m_sizeSource) {
+        setSourceSize({});
+        setImagePath(m_type == Type::Live ? QUrl() : rawUrl());
         return;
     }
 
@@ -177,31 +284,53 @@ void VisualSource::refresh() {
     if (!window || m_sizeSource->size().isEmpty())
         return;
 
-    auto* const cache = ImageCache::instance();
+    if (m_scalable || m_type == Type::Unknown) {
+        setSourceSize(m_scalable ? m_sizeSource->size().toSize() : QSize());
+        setImagePath(rawUrl());
+        return;
+    }
+
     const auto bucket = ImageCache::bucketFor((m_sizeSource->size() * window->devicePixelRatio()).toSize());
     const auto key = ImageCache::keyFor(path, bucket, aspectMode());
-    if (key == m_key)
-        return;
+    if (key != m_key) {
+        m_key = key;
+        m_bucket = bucket;
+        loadBucket(bucket);
+    }
+}
 
-    m_key = key;
-    m_bucket = bucket;
-    const auto cached = cache->lookup(key);
+void VisualSource::loadBucket(const QSize& bucket) {
+    auto* const cache = ImageCache::instance();
+    const auto path = localPath();
+    const auto cached = cache->lookup(m_key);
+
+    m_textureSize = bucket;
 
     if (m_type == Type::Live) {
+        setSourceSize(bucket);
+        m_preview = cached;
         setImagePath(m_videoReady ? QUrl() : cached);
+        syncPlayer();
         return;
     }
 
     if (cached.isEmpty()) {
-        cache->store(key, path, bucket, aspectMode());
+        cache->store(m_key, path, bucket, aspectMode());
+        // Qt decodes the whole image, and scales before it transforms
+        const auto cover = ktx::coverFor(path, bucket);
+        if (m_fillMode == FillMode::PreserveAspectCrop && cover.size.isValid())
+            m_textureSize = cover.size;
+        setSourceSize(cover.transposed ? bucket.transposed() : bucket);
         setImagePath(QUrl::fromLocalFile(path));
     } else {
+        setSourceSize(bucket);
         setImagePath(cached);
     }
 }
 
 void VisualSource::onVideoFrame(const QVideoFrame& frame) {
-    if (m_videoReady)
+    const auto held = m_rateAnim.state() == QAbstractAnimation::Running || m_unloadTimer.isActive();
+    if (m_videoReady && (m_playing || held))
         return;
 
     setVideoReady(true);
@@ -209,22 +338,96 @@ void VisualSource::onVideoFrame(const QVideoFrame& frame) {
 
     if (!m_key.isEmpty() && ImageCache::instance()->lookup(m_key).isEmpty())
         ImageCache::instance()->store(m_key, frame.toImage(), m_bucket, aspectMode());
+
+    if (!m_playing)
+        unload();
+}
+
+void VisualSource::onMediaStatusChanged(QMediaPlayer::MediaStatus status) {
+    // Stopping also reports LoadedMedia, so only react to loads started here
+    if (status != QMediaPlayer::LoadedMedia || !m_loading)
+        return;
+
+    m_loading = false;
+    if (m_position > 0)
+        m_player.setPosition(m_position);
+
+    if (m_playing) {
+        m_player.setPlaybackRate(k_minRate);
+        m_player.play();
+        easeTo(1);
+    } else {
+        m_player.pause();
+    }
 }
 
 void VisualSource::syncPlayer() {
     const auto url = m_type == Type::Live ? QUrl::fromLocalFile(localPath()) : QUrl();
-    if (m_player.source() != url)
-        m_player.setSource(url);
+    if (!m_player.source().isEmpty() && m_player.source() != url)
+        unload();
 
-    if (m_playing && !url.isEmpty())
-        m_player.play();
-    else
-        m_player.pause();
+    if (url.isEmpty())
+        return;
+
+    if (m_player.source() == url) {
+        if (m_loading)
+            return;
+
+        if (m_playing) {
+            m_unloadTimer.stop();
+            m_player.play();
+            easeTo(1);
+        } else if (m_videoReady) {
+            easeTo(k_minRate);
+        }
+
+        return;
+    }
+
+    const auto previewPending = m_sizeSource && m_key.isEmpty();
+    if (m_playing || (!previewPending && m_preview.isEmpty())) {
+        m_loading = true;
+        m_player.setSource(url);
+    }
+}
+
+void VisualSource::easeTo(qreal rate) {
+    if (qFuzzyCompare(m_rateAnim.endValue().toReal() + 1.0, rate + 1.0))
+        return;
+
+    m_rateAnim.stop();
+    m_rateAnim.setStartValue(m_player.playbackRate());
+    m_rateAnim.setEndValue(rate);
+    m_rateAnim.start();
+}
+
+void VisualSource::onEaseFinished() {
+    if (m_playing)
+        return;
+
+    m_player.pause();
+    m_unloadTimer.start();
+}
+
+void VisualSource::unload() {
+    if (m_player.source().isEmpty())
+        return;
+
+    m_rateAnim.stop();
+    m_rateAnim.setEndValue({});
+    m_unloadTimer.stop();
+    ++m_generation;
+    m_player.setSource({});
 }
 
 QString VisualSource::localPath() const {
     const QUrl url(m_source);
     return url.isLocalFile() ? url.toLocalFile() : m_source;
+}
+
+QUrl VisualSource::rawUrl() const {
+    const QUrl url(m_source);
+    return url.isLocalFile() || !url.scheme().isEmpty() ? url : QUrl::fromLocalFile(m_source);
 }
 
 Qt::AspectRatioMode VisualSource::aspectMode() const {
@@ -240,4 +443,4 @@ Qt::AspectRatioMode VisualSource::aspectMode() const {
     Q_UNREACHABLE_RETURN(Qt::IgnoreAspectRatio);
 }
 
-} // namespace caelestia::multimedia
+} // namespace caelestia::shell::multimedia

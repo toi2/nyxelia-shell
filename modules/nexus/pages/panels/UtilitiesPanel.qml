@@ -45,7 +45,6 @@ PageBase {
 
         ToggleRow {
             first: true
-            last: true
             text: qsTr("Enabled")
             subtext: qsTr("Show the utilities panel")
             configNode: root.targetConfig.utilities
@@ -55,6 +54,14 @@ PageBase {
                 root.targetConfig.utilities.enabled = checked;
                 root.targetConfig.save();
             }
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("Show on hover")
+            subtext: Tr.tr("Reveal when the cursor reaches the screen edge")
+            checked: Config.utilities.showOnHover
+            onToggled: GlobalConfig.utilities.showOnHover = checked
         }
 
         // Cards
@@ -144,6 +151,14 @@ PageBase {
             disabled: !Config.utilities.cards.quickToggles
             checked: root.isToggleOn("gameMode")
             onToggled: root.setToggleOn("gameMode", checked)
+        }
+
+        ToggleRow {
+            text: Tr.tr("Live wallpaper")
+            subtext: Tr.tr("Play or pause the live wallpaper")
+            disabled: !Config.utilities.cards.quickToggles
+            checked: root.isToggleOn("wallpaperPlaying")
+            onToggled: root.setToggleOn("wallpaperPlaying", checked)
         }
 
         ToggleRow {
