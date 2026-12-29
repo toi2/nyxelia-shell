@@ -27,6 +27,46 @@ CustomMouseArea {
 
     readonly property bool isBarHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
+    readonly property bool inTraySubmenu: popouts.currentName.startsWith("traymenu") && ((popouts.current as StackView)?.depth ?? 0) > 1
+    property point lastPos
+
+    function closePopout(): void {
+        popouts.hasCurrent = false;
+        bar.closeTray();
+    }
+
+    // Keep popouts open for a moment after the cursor leaves, so slightly missing them doesn't close them
+    function closePopoutLater(): void {
+        popoutSwitchTimer.stop();
+        if (!popouts.hasCurrent)
+            closePopout();
+        else if (!popoutCloseTimer.running)
+            popoutCloseTimer.start();
+    }
+
+    function checkBarPopout(x: real, y: real): void {
+        popoutCloseTimer.stop();
+
+        const pos = isBarHorizontal ? x : y;
+        if (!popouts.hasCurrent) {
+            popoutSwitchTimer.stop();
+            bar.checkPopout(pos);
+            return;
+        }
+
+        // A popout is already open: don't switch to another one while the cursor is heading towards it
+        const dx = x - lastPos.x;
+        const dy = y - lastPos.y;
+        const towards = ({ left: dx, right: -dx, top: dy, bottom: -dy })[Config.bar.position] ?? 0;
+        const along = Math.abs(isBarHorizontal ? dx : dy);
+
+        popoutSwitchTimer.pos = pos;
+        if (towards > 0 && towards >= along * 0.5)
+            popoutSwitchTimer.restart();
+        else if (!popoutSwitchTimer.running)
+            popoutSwitchTimer.start();
+    }
+
     function inBarArea(x: real, y: real): bool {
         if (Config.bar.position === "left")
             return x < bar.x + bar.implicitWidth;
@@ -109,12 +149,10 @@ CustomMouseArea {
             if (!utilitiesShortcutActive)
                 screenState.utilities = false;
 
-            if (!popouts.currentName.startsWith("traymenu") || ((popouts.current as StackView)?.depth ?? 0) <= 1) {
-                popouts.hasCurrent = false;
-                bar.closeTray();
-            }
+            if (!inTraySubmenu)
+                closePopoutLater();
 
-            if (Config.bar.showOnHover)
+            if (Config.bar.showOnHover && !popoutCloseTimer.running)
                 bar.isHovered = false;
 
             if (Config.sidebar.showOnHover && !sidebarShortcutActive)
@@ -288,11 +326,14 @@ CustomMouseArea {
 
         // Show popouts on hover
         if (inBarArea(x, y)) {
-            bar.checkPopout(isBarHorizontal ? x : y);
-        } else if ((!popouts.currentName.startsWith("traymenu") || ((popouts.current as StackView)?.depth ?? 0) <= 1) && !inLeftPanel(panels.popoutsWrapper, x, y)) {
-            popouts.hasCurrent = false;
-            bar.closeTray();
+            checkBarPopout(x, y);
+        } else if (inLeftPanel(panels.popoutsWrapper, x, y)) {
+            popoutCloseTimer.stop();
+            popoutSwitchTimer.stop();
+        } else if (!inTraySubmenu) {
+            closePopoutLater();
         }
+        lastPos = Qt.point(x, y);
 
         // Show utilities on hover
         const showUtilities = Config.utilities.showOnHover && !popouts.hasCurrent && panels.popoutsWrapper.offsetScale > 0.99 && (Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true));
@@ -311,6 +352,32 @@ CustomMouseArea {
             if (!(Config.bar.position === "bottom" ? inTopPanel(panels.utilities, x, y) : inBottomPanel(panels.utilities, x, y, true))) {
                 utilitiesShortcutActive = false;
             }
+        }
+    }
+
+    Timer {
+        id: popoutCloseTimer
+
+        interval: Config.bar.popouts.closeDelay
+        onTriggered: {
+            // The popout may have grown under a cursor that isn't moving
+            const hovered = root.containsMouse && (root.inBarArea(root.mouseX, root.mouseY) || root.inLeftPanel(root.panels.popoutsWrapper, root.mouseX, root.mouseY));
+            if (!hovered && !root.inTraySubmenu)
+                root.closePopout();
+            if (!root.containsMouse && root.Config.bar.showOnHover)
+                root.bar.isHovered = false;
+        }
+    }
+
+    Timer {
+        id: popoutSwitchTimer
+
+        property real pos
+
+        interval: 120
+        onTriggered: {
+            if (root.containsMouse && !root.popouts.isDetached && root.inBarArea(root.mouseX, root.mouseY))
+                root.bar.checkPopout(pos);
         }
     }
 

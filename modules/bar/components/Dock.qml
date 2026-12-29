@@ -197,7 +197,8 @@ Item {
                         acceptedButtons: Qt.NoButton
 
                         onEntered: {
-                            if (bar.popouts.hasCurrent && bar.popouts.currentName === "dockcontext") return;
+                            // Switching between open popouts is handled by handleHover
+                            if (bar.popouts.hasCurrent) return;
                             bar.popouts.currentName = "dockhover";
                             bar.popouts.currentCenter = bar.isHorizontal ? delegateItem.mapToItem(null, delegateItem.width / 2, 0).x : (delegateItem.mapToItem(null, 0, delegateItem.height / 2).y ?? 0);
                             bar.popouts.dockModel = modelData;

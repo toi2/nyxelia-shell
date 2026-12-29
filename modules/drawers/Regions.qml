@@ -84,8 +84,15 @@ Region {
     }
 
     R {
+        // Cover the final size right away so the cursor can't fall through while the popout is opening
+        readonly property bool opening: root.panels.popouts.hasCurrent && !root.panels.popouts.isDetached
+        readonly property string barPos: root.Config.bar.position
+
         panel: root.panels.popoutsWrapper
-        width: panel.width * (1 - root.panels.popoutsWrapper.offsetScale)
+        x: panel.x + root.panels.leftMargin - (barPos === "right" ? width - panel.width : 0)
+        y: panel.y + root.panels.topMargin - (barPos === "bottom" ? height - panel.height : 0)
+        width: opening ? Math.max(panel.width, root.panels.popouts.nonAnimWidth) : panel.width
+        height: opening ? Math.max(panel.height, root.panels.popouts.nonAnimHeight) : panel.height
     }
 
     component R: Region {

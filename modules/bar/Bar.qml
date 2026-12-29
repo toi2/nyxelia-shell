@@ -164,7 +164,7 @@ Item {
             } else {
                 popouts.hasCurrent = false;
             }
-        } else {
+        } else if (id !== "activeWindow" || popouts.currentName !== "activewindow") {
             popouts.hasCurrent = false;
         }
     }
