@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     float rounding;
     float spacing;
     float dpr;
+    float centerGap;
     vec4 primaryColor;
     vec4 secondaryColor;
 };
@@ -36,7 +37,7 @@ void main() {
     float px = qt_TexCoord0.x * itemWidth;
     float py = qt_TexCoord0.y * itemHeight;
 
-    float sideWidth = itemWidth * 0.4;
+    float sideWidth = itemWidth * (1.0 - centerGap) * 0.5;
     float slotWidth = sideWidth / float(barCount);
     float barWidth = slotWidth - spacing;
 
@@ -46,14 +47,14 @@ void main() {
     }
 
     bool isLeft = (px < sideWidth);
-    bool isRight = (px >= itemWidth * 0.6 && px <= itemWidth);
+    bool isRight = (px >= itemWidth - sideWidth && px <= itemWidth);
 
     if (!isLeft && !isRight) {
         fragColor = vec4(0.0);
         return;
     }
 
-    float sideOffset = isRight ? (itemWidth * 0.6) : 0.0;
+    float sideOffset = isRight ? (itemWidth - sideWidth) : 0.0;
     float localX = px - sideOffset;
 
     int i = int(floor(localX / slotWidth));

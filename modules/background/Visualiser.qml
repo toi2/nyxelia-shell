@@ -145,6 +145,7 @@ Item {
                     property int barCount: bars.displayValues.length
                     property real rounding: bars.rounding
                     property real spacing: bars.spacing
+                    property real centerGap: bars.centerGap
                     property color primaryColor: bars.primaryColor
                     property color secondaryColor: bars.secondaryColor
                     property real dpr: root.screen.devicePixelRatio
@@ -156,7 +157,7 @@ Item {
                     running: root.opacity > 0 && !bars.settled
                     onTriggered: {
                         bars.advance(frameTime);
-                        if (!root.rendererGpu) {
+                        if (root.rendererGpu) {
                             dataCanvas.requestPaint();
                         }
                     }
