@@ -44,7 +44,7 @@ Nyxelia replaces the Caelestia and MiDNight packages. Some dependencies are in t
 AUR helper, then build the CLI and the shell:
 
 ```sh
-paru -S --needed quickshell-git libcava qt6-m3shapes
+paru -S --needed quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf python-materialyoucolor
 
 git clone https://github.com/toi2/nyxelia-cli.git
 (cd nyxelia-cli/packaging && makepkg -si)
@@ -120,7 +120,7 @@ bind = SUPER, SPACE, global, caelestia:launcher
 bind = SUPER, RETURN, global, caelestia:launcher
 bind = SUPER, S, global, caelestia:controlCenter
 
-# New features in this fork
+# Features from MiDNight
 bind = SUPER, E, global, caelestia:emoji
 bind = SUPER, V, global, caelestia:clipboard
 bind = SUPER, W, global, caelestia:windowSwitcher
@@ -134,9 +134,9 @@ bind = SUPER, N, global, caelestia:sidebar
 bind = SUPER, M, global, caelestia:utilities
 ```
 
-## Migration from Official Caelestia
+## Migrating from Caelestia
 
-If you're migrating from the official caelestia shell to this fork, you may need to update your `shell.json` to include the new configuration options:
+If you're moving from Caelestia Shell, you may need to update your `shell.json` to include the new configuration options:
 
 ```json
 "launcher": {
@@ -188,7 +188,7 @@ If you're migrating from the official caelestia shell to this fork, you may need
 
 ## Usage
 
-You can start the shell by running `caelestia shell -d` (preferred) or `qs -c caelestia -n -d`.
+You can start the shell by running `nyxelia shell -d` (preferred) or `qs -c caelestia -n -d`.
 You may omit `-d` from the command to keep the shell attached to the current terminal if necessary,
 though you likely want it to be detached (so it doesn't close when the terminal is closed).
 
@@ -1322,7 +1322,8 @@ The module automatically adds the shell to the path with **full functionality**.
 
 ### Need help or support?
 
-You can join the Caelestia Discord server for assistance and discussion [here][discord].
+Open an [issue](https://github.com/toi2/nyxelia-shell/issues). Please do not ask in the Caelestia or MiDNight communities: they do not
+maintain Nyxelia.
 
 ### I want to make my own changes to the Hyprland config!
 
@@ -1348,7 +1349,7 @@ You can add your custom hyprland configs to `~/.config/caelestia/hypr-user.conf`
 
 ### I want to make my own changes to other stuff!
 
-See the [manual installation](#manual-installation) section for this fork.
+Clone this repo, make your changes, and point `source` in `packaging/PKGBUILD` at your clone before running `makepkg -si`.
 
 ### I want to disable ___ feature!
 
@@ -1394,4 +1395,3 @@ Finally, another thank you to all the configs I took inspiration from (only one 
 -   [Axenide/Ax-Shell](https://github.com/Axenide/Ax-Shell)
 
 [dots-repo]: https://github.com/caelestia-dots/caelestia
-[discord]: https://caelestiashell.com/discord
