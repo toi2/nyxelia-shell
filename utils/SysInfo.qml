@@ -72,15 +72,16 @@ Singleton {
             root.osIdLike = fd("ID_LIKE").split(" ");
 
             const logo = Quickshell.iconPath(fd("LOGO"), true);
-            if (GlobalConfig.general.logo === "caelestia") {
-                root.osLogo = Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`);
-                root.isDefaultLogo = true;
-            } else if (GlobalConfig.general.logo) {
-                root.osLogo = Quickshell.iconPath(GlobalConfig.general.logo, true) || "file://" + Paths.absolutePath(GlobalConfig.general.logo);
-                root.isDefaultLogo = false;
-            } else if (logo) {
+            const conf = GlobalConfig.general.logo;
+            if (conf === "distro" && logo) {
                 root.osLogo = logo;
                 root.isDefaultLogo = false;
+            } else if (conf && !["distro", "nyxelia", "caelestia"].includes(conf)) {
+                root.osLogo = Quickshell.iconPath(conf, true) || "file://" + Paths.absolutePath(conf);
+                root.isDefaultLogo = false;
+            } else {
+                root.osLogo = Qt.resolvedUrl(`${Quickshell.shellDir}/assets/logo.svg`);
+                root.isDefaultLogo = true;
             }
         }
     }

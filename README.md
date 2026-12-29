@@ -222,6 +222,11 @@ To set the wallpaper, you can type `>wallpaper` in the launcher to open the wall
 Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
 Use `caelestia wallpaper -h` for more info about this command.
 
+### Logo
+
+The bar, dashboard and lock screen show the Nyxelia logo. Set `general.logo` in `shell.json` to `"distro"` for your
+distro's icon, or to an icon name or image path for your own.
+
 ## Updating
 
 ```sh
