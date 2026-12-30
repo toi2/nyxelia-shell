@@ -74,7 +74,7 @@ PageBase {
                     onClicked: {
                         if (!device.modelData || device.loading)
                             return;
-                        device.modelData.connected = !device.connected;
+                        BtPairing.toggleConnected(device.modelData);
                     }
                 }
 

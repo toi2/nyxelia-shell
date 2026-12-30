@@ -26,8 +26,14 @@ PageBase {
     title: Tr.tr("Pair new device")
     isSubPage: true
 
-    Component.onCompleted: setScan(true)
-    Component.onDestruction: setScan(false)
+    Component.onCompleted: {
+        setScan(true);
+        BtPairing.viewers++;
+    }
+    Component.onDestruction: {
+        setScan(false);
+        BtPairing.viewers--;
+    }
     onVisibleChanged: setScan(visible)
 
     ColumnLayout {
@@ -52,6 +58,11 @@ PageBase {
             }
 
             target: root.pairingDevice
+        }
+
+        PairingRequest {
+            Layout.fillWidth: true
+            Layout.bottomMargin: Tokens.spacing.large - parent.spacing
         }
 
         ConnectedRect {
@@ -113,7 +124,7 @@ PageBase {
 
                     onClicked: {
                         root.pairingDevice = newDevice.modelData;
-                        newDevice.modelData?.pair();
+                        BtPairing.pair(newDevice.modelData);
                     }
                 }
 

@@ -163,6 +163,11 @@ PageBase {
         GridLayout {
             property list<var> featuredList: [
                 {
+                    path: "assets/wallpaper.webp",
+                    name: "Nyx",
+                    author: "Nyxelia"
+                },
+                {
                     path: "assets/wallpapers/Gravitation.png",
                     name: "Gravitation",
                     author: "PixelKhaos"

@@ -63,6 +63,7 @@ ShellRoot {
     IdleInhibit {}
     IdleMonitors {}
     BluetoothReconnect {}
+    BluetoothPairingAgent {}
 
     Component.onCompleted: {
         // Force certain singletons to load on shell init instead of lazily

@@ -105,7 +105,7 @@ PageBase {
                 implicitWidth: connectBtnContent.implicitWidth + Tokens.padding.extraLarge * 2
                 implicitHeight: connectBtnContent.implicitHeight + Tokens.padding.medium * 2
 
-                onClicked: root.device.connected = !root.connected
+                onClicked: BtPairing.toggleConnected(root.device)
 
                 AnimLoader {
                     id: connectBtnContent

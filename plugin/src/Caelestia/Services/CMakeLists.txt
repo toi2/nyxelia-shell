@@ -34,6 +34,7 @@ qml_module(caelestia-services
         networkusage.cpp
         hyprdevices.cpp
         hyprextras.cpp
+        bluetoothagent.cpp
         QuickShare/QuickShareDiscovery.cpp
         QuickShare/QuickShareDiscovery.hpp
         QuickShare/QuickShareCrypto.cpp
