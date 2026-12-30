@@ -54,10 +54,10 @@ PageBase {
             last: true
             label: qsTr("Action prefix")
             subtext: qsTr("Prefix used to run actions in the launcher")
-            configNode: root.targetConfig.launcher
+            configNode: GlobalConfig.launcher
             propertyName: "actionPrefix"
             errorText: qsTr("Prefix must not be alphanumeric")
-            value: root.targetConfig.launcher.actionPrefix === ">" ? "" : root.targetConfig.launcher.actionPrefix
+            value: GlobalConfig.launcher.actionPrefix === ">" ? "" : GlobalConfig.launcher.actionPrefix
             placeholderText: ">"
             maximumLength: 1
             smallField: true
@@ -65,10 +65,10 @@ PageBase {
             onEditingFinished: value => {
                 if (!field.valid)
                     return;
-                root.targetConfig.launcher.actionPrefix = value || ">";
-                if (root.targetConfig.launcher.actionPrefix === ">")
+                GlobalConfig.launcher.actionPrefix = value || ">";
+                if (GlobalConfig.launcher.actionPrefix === ">")
                     clear();
-                root.targetConfig.save();
+                GlobalConfig.save();
             }
         }
 
@@ -131,12 +131,12 @@ PageBase {
             first: true
             text: qsTr("Vim keybinds")
             subtext: qsTr("Navigate results with Ctrl+hjkl")
-            configNode: root.targetConfig.launcher
+            configNode: GlobalConfig.launcher
             propertyName: "vimKeybinds"
-            checked: root.targetConfig.launcher.vimKeybinds
+            checked: GlobalConfig.launcher.vimKeybinds
             onToggled: {
-                root.targetConfig.launcher.vimKeybinds = checked;
-                root.targetConfig.save();
+                GlobalConfig.launcher.vimKeybinds = checked;
+                GlobalConfig.save();
             }
         }
 
@@ -144,12 +144,12 @@ PageBase {
             last: true
             text: qsTr("Enable dangerous actions")
             subtext: qsTr("Allow actions that shut down or log out")
-            configNode: root.targetConfig.launcher
+            configNode: GlobalConfig.launcher
             propertyName: "enableDangerousActions"
-            checked: root.targetConfig.launcher.enableDangerousActions
+            checked: GlobalConfig.launcher.enableDangerousActions
             onToggled: {
-                root.targetConfig.launcher.enableDangerousActions = checked;
-                root.targetConfig.save();
+                GlobalConfig.launcher.enableDangerousActions = checked;
+                GlobalConfig.save();
             }
         }
 

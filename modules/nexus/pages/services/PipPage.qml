@@ -54,13 +54,13 @@ PageBase {
             first: true
             label: qsTr("Position")
             subtext: qsTr("Anchor quadrant for Picture in Picture windows")
-            configNode: root.targetConfig.services
+            configNode: GlobalConfig.services
             propertyName: "pipPosition"
             menuItems: root.positionItems
             active: root.positionItems[root.getPositionIndex()]
             onSelected: item => {
-                root.targetConfig.services.pipPosition = item.text.toLowerCase();
-                root.targetConfig.save();
+                GlobalConfig.services.pipPosition = item.text.toLowerCase();
+                GlobalConfig.save();
             }
         }
 
@@ -69,12 +69,12 @@ PageBase {
             last: true
             text: qsTr("Follow active focus")
             subtext: qsTr("Automatically warp PiP to the active monitor and workspace")
-            configNode: root.targetConfig.services
+            configNode: GlobalConfig.services
             propertyName: "pipFollowFocus"
-            checked: root.targetConfig.services.pipFollowFocus
+            checked: GlobalConfig.services.pipFollowFocus
             onToggled: {
-                root.targetConfig.services.pipFollowFocus = checked;
-                root.targetConfig.save();
+                GlobalConfig.services.pipFollowFocus = checked;
+                GlobalConfig.save();
             }
         }
     }

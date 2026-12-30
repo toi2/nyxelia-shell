@@ -26,12 +26,12 @@ PageBase {
             last: true
             text: qsTr("Auto-start on launch")
             subtext: qsTr("Enable Quick Share when the shell starts")
-            configNode: root.targetConfig.services
+            configNode: GlobalConfig.services
             propertyName: "quickShareAutoStart"
-            checked: root.targetConfig.services.quickShareAutoStart
+            checked: GlobalConfig.services.quickShareAutoStart
             onToggled: {
-                root.targetConfig.services.quickShareAutoStart = checked;
-                root.targetConfig.save();
+                GlobalConfig.services.quickShareAutoStart = checked;
+                GlobalConfig.save();
             }
         }
 

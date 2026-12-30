@@ -17,230 +17,18 @@ PageBase {
     title: qsTr("Variables")
     isSubPage: true
     
-    property var vars: ({})
-    
-    Component.onCompleted: {
-        loadVars();
-    }
-    
-    property var defaults: ({})
-    
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/caelestia/hypr-vars.lua"
-    readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
+    readonly property var vars: root.varsFile.vars
+    readonly property var defaults: root.varsFile.defaults
 
-    function saveVar(key, val) {
-        if (typeof val === "boolean") val = val ? "true" : "false";
-        else if (typeof val === "string" && !val.startsWith("rgba")) val = '"' + val + '"';
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
-        if (!content) {
-            content = "return {\n}";
-        }
-        
-                let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
-            }
-        }
-        
-        currentVars[key] = val;
-        
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-        
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        let written = {};
-        
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-        
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-        
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-            }
-        }
-        
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
-        loadVars();
+    function saveVar(key: string, val: var): void {
+        root.varsFile.save(key, val);
     }
 
-    function deleteVar(key) {
-        if (!CUtils.fileExists(configPath)) return;
-        let content = CUtils.readFile(configPath);
-        if (!content) return;
-        
-        let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
-            }
-        }
-        
-        if (currentVars[key] === undefined) return;
-        delete currentVars[key];
-        
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-        
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        let written = {};
-        
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-        
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-        
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-            }
-        }
-        
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
-        loadVars();
+    function deleteVar(key: string): void {
+        root.varsFile.remove(key);
     }
-    
-    function loadVars() {
-        let defContent = CUtils.readFile(defaultsPath);
-        let dVars = {};
-        if (defContent) {
-            let dLines = defContent.split("\n");
-            for (let i = 0; i < dLines.length; i++) {
-                let line = dLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    dVars[key] = val;
-                }
-            }
-        }
-        root.defaults = dVars;
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
-        let newVars = {};
-        if (content) {
-            let textLines = content.split("\n");
-            for (let i = 0; i < textLines.length; i++) {
-                let line = textLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    newVars[key] = val;
-                }
-            }
-        }
-        root.vars = newVars;
-    }
-    
+
+    readonly property HyprVarsFile varsFile: HyprVarsFile {}
 
     component StringRow : ConnectedRect {
         id: sroot
@@ -400,7 +188,7 @@ PageBase {
                 placeholderText: root.defaults[nroot.varKey] !== undefined ? String(root.defaults[nroot.varKey]) : ""
                 onEditingFinished: {
                     if (text === "") root.deleteVar(nroot.varKey);
-                    else if (!isNaN(parseFloat(text))) root.saveVar(nroot.varKey, parseFloat(text));
+                    else if (isFinite(Number(text))) root.saveVar(nroot.varKey, Number(text));
                 }
             }
         }
@@ -468,7 +256,7 @@ PageBase {
 
                     onClicked: {
                         aroot.popup.open = false;
-                        root.saveVar(aroot.varKey, modelData.command);
+                        root.saveVar(aroot.varKey, root.varsFile.shellJoin(modelData.command));
                     }
 
                     RowLayout {
@@ -523,7 +311,7 @@ PageBase {
         property string varKey
         showDelete: root.vars[varKey] !== undefined
         onDeleted: root.deleteVar(varKey)
-        checked: root.vars[varKey] === true
+        checked: (root.vars[varKey] ?? root.defaults[varKey]) === true
         onToggled: root.saveVar(varKey, checked)
     }
     ColumnLayout {
@@ -548,7 +336,7 @@ PageBase {
         }
         
         BoolRow { first: true; text: "Disable typing"; varKey: "touchpadDisableTyping" }
-        FloatRow { label: "Scroll factor"; varKey: "touchScrollFactor" }
+        FloatRow { label: "Scroll factor"; varKey: "touchpadScrollFactor" }
         IntRow { label: "Gesture fingers"; varKey: "gestureFingers"; from: 1; to: 10 }
         IntRow { label: "Workspace swipe fingers"; varKey: "workspaceSwipeFingers"; from: 1; to: 10 }
         IntRow { last: true; label: "Gesture fingers more"; varKey: "gestureFingersMore"; from: 1; to: 10 }

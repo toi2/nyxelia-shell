@@ -35,12 +35,12 @@ PageBase {
             first: true
             text: qsTr("Enable automatically")
             subtext: qsTr("Turn on game mode when a target window is focused or running")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "autoEnable"
-            checked: root.targetConfig.utilities.gameMode.autoEnable
+            checked: GlobalConfig.utilities.gameMode.autoEnable
             onToggled: {
-                root.targetConfig.utilities.gameMode.autoEnable = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.autoEnable = checked;
+                GlobalConfig.save();
             }
         }
 
@@ -59,53 +59,53 @@ PageBase {
         ToggleRow {
             first: true
             text: qsTr("Disable animations")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableHyprlandAnimations"
-            checked: root.targetConfig.utilities.gameMode.disableHyprlandAnimations
+            checked: GlobalConfig.utilities.gameMode.disableHyprlandAnimations
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableHyprlandAnimations = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableHyprlandAnimations = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable blur")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableHyprlandBlur"
-            checked: root.targetConfig.utilities.gameMode.disableHyprlandBlur
+            checked: GlobalConfig.utilities.gameMode.disableHyprlandBlur
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableHyprlandBlur = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableHyprlandBlur = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable gaps and rounding")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableHyprlandGaps"
-            checked: root.targetConfig.utilities.gameMode.disableHyprlandGaps
+            checked: GlobalConfig.utilities.gameMode.disableHyprlandGaps
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableHyprlandGaps = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableHyprlandGaps = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable shadows")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableHyprlandShadows"
-            checked: root.targetConfig.utilities.gameMode.disableHyprlandShadows
+            checked: GlobalConfig.utilities.gameMode.disableHyprlandShadows
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableHyprlandShadows = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableHyprlandShadows = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable window transparency")
             last: true
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableWindowTransparency"
-            checked: root.targetConfig.utilities.gameMode.disableWindowTransparency
+            checked: GlobalConfig.utilities.gameMode.disableWindowTransparency
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableWindowTransparency = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableWindowTransparency = checked;
+                GlobalConfig.save();
             }
         }
 
@@ -116,53 +116,53 @@ PageBase {
         ToggleRow {
             first: true
             text: qsTr("Disable shell transparency")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableShellTransparency"
-            checked: root.targetConfig.utilities.gameMode.disableShellTransparency
+            checked: GlobalConfig.utilities.gameMode.disableShellTransparency
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableShellTransparency = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableShellTransparency = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable toast notifications transparency")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableToastTransparency"
-            checked: root.targetConfig.utilities.gameMode.disableToastTransparency
+            checked: GlobalConfig.utilities.gameMode.disableToastTransparency
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableToastTransparency = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableToastTransparency = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable desktop lyrics")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableDesktopLyrics"
-            checked: root.targetConfig.utilities.gameMode.disableDesktopLyrics
+            checked: GlobalConfig.utilities.gameMode.disableDesktopLyrics
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableDesktopLyrics = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableDesktopLyrics = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable visualizer")
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableVisualizer"
-            checked: root.targetConfig.utilities.gameMode.disableVisualizer
+            checked: GlobalConfig.utilities.gameMode.disableVisualizer
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableVisualizer = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableVisualizer = checked;
+                GlobalConfig.save();
             }
         }
         ToggleRow {
             text: qsTr("Disable shimeji pets")
             last: true
-            configNode: root.targetConfig.utilities.gameMode
+            configNode: GlobalConfig.utilities.gameMode
             propertyName: "disableShimeji"
-            checked: root.targetConfig.utilities.gameMode.disableShimeji
+            checked: GlobalConfig.utilities.gameMode.disableShimeji
             onToggled: {
-                root.targetConfig.utilities.gameMode.disableShimeji = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.gameMode.disableShimeji = checked;
+                GlobalConfig.save();
             }
         }
     }

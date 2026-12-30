@@ -158,21 +158,21 @@ PageBase {
             Layout.fillWidth: true
             label: qsTr("Dashboard profile picture shape")
             subtext: qsTr("Choose the shape of the profile picture on the dashboard")
-            configNode: root.targetConfig.dashboard
+            configNode: GlobalConfig.dashboard
             propertyName: "profilePicShape"
             fallbackIcon: "person"
             fallbackText: qsTr("Pill")
             active: {
                 for (let i = 0; i < dashboardShapeItems.length; i++) {
-                    if (dashboardShapeItems[i].value === root.targetConfig.dashboard.profilePicShape)
+                    if (dashboardShapeItems[i].value === GlobalConfig.dashboard.profilePicShape)
                         return dashboardShapeItems[i];
                 }
                 return dashboardShapeItems[0];
             }
             menuItems: dashboardShapeItems
             onSelected: item => {
-                root.targetConfig.dashboard.profilePicShape = item.value;
-                root.targetConfig.save();
+                GlobalConfig.dashboard.profilePicShape = item.value;
+                GlobalConfig.save();
             }
         }
 
@@ -181,21 +181,21 @@ PageBase {
             last: true
             label: qsTr("Lock screen profile picture shape")
             subtext: qsTr("Choose the shape of the profile picture on the lock screen")
-            configNode: root.targetConfig.lock
+            configNode: GlobalConfig.lock
             propertyName: "profilePicShape"
             fallbackIcon: "lock"
             fallbackText: qsTr("Clam Shell")
             active: {
                 for (let i = 0; i < lockShapeItems.length; i++) {
-                    if (lockShapeItems[i].value === root.targetConfig.lock.profilePicShape)
+                    if (lockShapeItems[i].value === GlobalConfig.lock.profilePicShape)
                         return lockShapeItems[i];
                 }
                 return lockShapeItems[0];
             }
             menuItems: lockShapeItems
             onSelected: item => {
-                root.targetConfig.lock.profilePicShape = item.value;
-                root.targetConfig.save();
+                GlobalConfig.lock.profilePicShape = item.value;
+                GlobalConfig.save();
             }
         }
 

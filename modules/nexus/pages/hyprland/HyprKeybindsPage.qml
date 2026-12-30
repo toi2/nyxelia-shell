@@ -18,8 +18,6 @@ PageBase {
     title: qsTr("Keybinds")
     isSubPage: true
     
-    property var vars: ({})
-    
     Component.onCompleted: {
         if (Hypr.usingLua) {
             Quickshell.execDetached(["hyprctl", "eval", "hl.define_submap('record', function() hl.bind('XF86LaunchA', hl.dsp.submap('reset')) end)"]);
@@ -30,226 +28,21 @@ PageBase {
                 "keyword submap reset"
             ]);
         }
-        loadVars();
     }
     
-    property var defaults: ({})
-    
-    readonly property string configPath: Quickshell.env("HOME") + "/.config/caelestia/hypr-vars.lua"
-    readonly property string defaultsPath: Quickshell.env("HOME") + "/.config/hypr/variables.lua"
+    readonly property var vars: root.varsFile.vars
+    readonly property var defaults: root.varsFile.defaults
 
-    function saveVar(key, val) {
-        if (typeof val === "boolean") val = val ? "true" : "false";
-        else if (typeof val === "string" && !val.startsWith("rgba")) val = '"' + val + '"';
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
-        if (!content) {
-            content = "return {\n}";
-        }
-        
-                let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
-            }
-        }
-        
-        currentVars[key] = val;
-        
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-        
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        let written = {};
-        
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-        
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-        
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-            }
-        }
-        
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
-        loadVars();
+    function saveVar(key: string, val: var): void {
+        root.varsFile.save(key, val);
     }
 
-    function deleteVar(key) {
-        if (!CUtils.fileExists(configPath)) return;
-        let content = CUtils.readFile(configPath);
-        if (!content) return;
-        
-        let currentVars = {};
-        let lines = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            let match = lines[i].match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-            if (match && match[1] !== "return" && match[1] !== "local") {
-                currentVars[match[1]] = match[2];
-            }
-        }
-        
-        if (currentVars[key] === undefined) return;
-        delete currentVars[key];
-        
-        let needsScheme = false;
-        for (let k in currentVars) {
-            if (String(currentVars[k]).includes("scheme.")) needsScheme = true;
-        }
-        
-        let newContent = needsScheme ? 'local scheme = require("scheme.current")\n\nreturn {\n' : 'return {\n';
-        let written = {};
-        
-        let schema = [
-            { cat: "Apps", keys: ["terminal", "browser", "editor", "fileExplorer", "audioSettings"] },
-            { cat: "Touchpad", keys: ["touchpadDisableTyping", "touchScrollFactor", "gestureFingers", "workspaceSwipeFingers", "gestureFingersMore"] },
-            { cat: "Blur", keys: ["blurEnabled", "blurSpecialWs", "blurPopups", "blurInputMethods", "blurSize", "blurPasses", "blurXray"] },
-            { cat: "Shadow", keys: ["shadowEnabled", "shadowRange", "shadowRenderPower", "shadowColour"] },
-            { cat: "Gaps", keys: ["workspaceGaps", "windowGapsIn", "windowGapsOut", "singleWindowGapsOut"] },
-            { cat: "Window styling", keys: ["windowOpacity", "windowRounding", "windowBorderSize", "activeWindowBorderColour", "inactiveWindowBorderColour"] },
-            { cat: "Misc", keys: ["volumeStep", "cursorTheme", "cursorSize", "sleepGestureCmd"] },
-            
-            { cat: "Workspaces", keys: ["kbMoveWinToWs", "kbMoveWinToWsGroup", "kbGoToWs", "kbGoToWsGroup", "kbNextWs", "kbPrevWs"] },
-            { cat: "Window Group", keys: ["kbWindowGroupCycleNext", "kbWindowGroupCyclePrev", "kbUngroup", "kbToggleGroup"] },
-            { cat: "Window Action", keys: ["kbMoveWindow", "kbResizeWindow", "kbWindowPip", "kbPinWindow", "kbWindowFullscreen", "kbWindowBorderedFullscreen", "kbToggleWindowFloating", "kbCloseWindow"] },
-            { cat: "Special workspaces toggles", keys: ["kbSpecialWs", "kbSystemMonitorWs", "kbMusicWs", "kbCommunicationWs", "kbTodoWs"] },
-            { cat: "Apps (Keybinds)", keys: ["kbTerminal", "kbBrowser", "kbEditor", "kbFileExplorer"] },
-            { cat: "Misc (Keybinds)", keys: ["kbSession", "kbShowSidebar", "kbClearNotifs", "kbShowPanels", "kbLock", "kbRestoreLock"] }
-        ];
-        
-        for (let c = 0; c < schema.length; c++) {
-            let cat = schema[c];
-            let catHasVars = false;
-            
-            for (let k = 0; k < cat.keys.length; k++) {
-                let kName = cat.keys[k];
-                if (currentVars[kName] !== undefined) {
-                    if (!catHasVars) {
-                        newContent += "    -- " + cat.cat + "\n";
-                        catHasVars = true;
-                    }
-                    newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-                    written[kName] = true;
-                }
-            }
-            if (catHasVars) newContent += "\n";
-        }
-        
-        let customHasVars = false;
-        for (let kName in currentVars) {
-            if (!written[kName]) {
-                if (!customHasVars) {
-                    newContent += "    -- Custom\n";
-                    customHasVars = true;
-                }
-                newContent += "    " + kName.padEnd(26) + " = " + currentVars[kName] + ",\n";
-            }
-        }
-        
-        newContent = newContent.replace(/\s+$/, "") + "\n}\n";
-        
-        try {
-            CUtils.writeFile(configPath, newContent);
-        } catch (e) {
-            console.log("Could not write file natively yet: " + e);
-            Quickshell.execDetached(["bash", "-c", "cat << 'EOF' > " + configPath + "\n" + newContent + "\nEOF"]);
-        }
-        loadVars();
+    function deleteVar(key: string): void {
+        root.varsFile.remove(key);
     }
-    
-    function loadVars() {
-        let defContent = CUtils.readFile(defaultsPath);
-        let dVars = {};
-        if (defContent) {
-            let dLines = defContent.split("\n");
-            for (let i = 0; i < dLines.length; i++) {
-                let line = dLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    dVars[key] = val;
-                }
-            }
-        }
-        root.defaults = dVars;
-        
-        let content = "";
-        if (CUtils.fileExists(configPath)) {
-            content = CUtils.readFile(configPath);
-        }
-        let newVars = {};
-        if (content) {
-            let textLines = content.split("\n");
-            for (let i = 0; i < textLines.length; i++) {
-                let line = textLines[i].trim();
-                let match = line.match(/^([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,?$/);
-                if (match) {
-                    let key = match[1], val = match[2];
-                    if (val === "true") val = true;
-                    else if (val === "false") val = false;
-                    else if (val.startsWith("\"") && val.endsWith("\"")) val = val.substring(1, val.length - 1);
-                    else if (!isNaN(parseFloat(val))) val = parseFloat(val);
-                    newVars[key] = val;
-                }
-            }
-        }
-        root.vars = newVars;
-    }
+
+    readonly property HyprVarsFile varsFile: HyprVarsFile {}
+
     component KeybindRow : ConnectedRect {
         id: kroot
         property string label
@@ -428,9 +221,16 @@ PageBase {
                         [Qt.Key_Left]: "Left",
                         [Qt.Key_Up]: "Up",
                         [Qt.Key_Down]: "Down",
-                        [Qt.Key_Delete]: "Delete"
+                        [Qt.Key_Delete]: "Delete",
+                        [Qt.Key_Insert]: "Insert",
+                        [Qt.Key_Home]: "Home",
+                        [Qt.Key_End]: "End",
+                        [Qt.Key_PageUp]: "Page_Up",
+                        [Qt.Key_PageDown]: "Page_Down",
+                        [Qt.Key_Print]: "Print"
                     };
                     if (map[k] !== undefined) keyStr = map[k];
+                    else if (k >= Qt.Key_F1 && k <= Qt.Key_F24) keyStr = `F${k - Qt.Key_F1 + 1}`;
                     else keyStr = event.text.toUpperCase();
                 }
 

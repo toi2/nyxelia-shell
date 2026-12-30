@@ -56,25 +56,25 @@ PageBase {
             first: true
             label: qsTr("Show in fullscreen")
             subtext: qsTr("Whether notifications appear over fullscreen apps")
-            configNode: root.targetConfig.notifs
+            configNode: GlobalConfig.notifs
             propertyName: "fullscreen"
             menuItems: root.notifFullscreenItems
-            active: root.notifFullscreenItems[Math.max(0, root.notifFullscreenValues.indexOf(root.targetConfig.notifs.fullscreen))]
+            active: root.notifFullscreenItems[GlobalConfig.notifs.fullscreen] ?? root.notifFullscreenItems[0]
             onSelected: item => {
-                root.targetConfig.notifs.fullscreen = root.notifFullscreenValues[root.notifFullscreenItems.indexOf(item)];
-                root.targetConfig.save();
+                GlobalConfig.notifs.fullscreen = root.notifFullscreenItems.indexOf(item);
+                GlobalConfig.save();
             }
         }
 
         ToggleRow {
             text: qsTr("Expire automatically")
             subtext: qsTr("Dismiss notifications after their timeout")
-            configNode: root.targetConfig.notifs
+            configNode: GlobalConfig.notifs
             propertyName: "expire"
-            checked: root.targetConfig.notifs.expire
+            checked: GlobalConfig.notifs.expire
             onToggled: {
-                root.targetConfig.notifs.expire = checked;
-                root.targetConfig.save();
+                GlobalConfig.notifs.expire = checked;
+                GlobalConfig.save();
             }
         }
 
@@ -93,15 +93,15 @@ PageBase {
         StepperRow {
             label: qsTr("Default timeout")
             subtext: qsTr("Time before a notification dismisses (ms)")
-            configNode: root.targetConfig.notifs
+            configNode: GlobalConfig.notifs
             propertyName: "defaultExpireTimeout"
-            value: root.targetConfig.notifs.defaultExpireTimeout
+            value: GlobalConfig.notifs.defaultExpireTimeout
             from: 1000
             to: 60000
             stepSize: 500
             onMoved: v => {
-                root.targetConfig.notifs.defaultExpireTimeout = Math.round(v);
-                root.targetConfig.save();
+                GlobalConfig.notifs.defaultExpireTimeout = Math.round(v);
+                GlobalConfig.save();
             }
         }
 
@@ -158,26 +158,26 @@ PageBase {
         ToggleRow {
             text: qsTr("Toast transparency")
             subtext: qsTr("Apply transparency and blur to toast notifications")
-            configNode: root.targetConfig.utilities.toasts
+            configNode: GlobalConfig.utilities.toasts
             propertyName: "transparency"
-            checked: root.targetConfig.utilities.toasts.transparency
+            checked: GlobalConfig.utilities.toasts.transparency
             onToggled: {
-                root.targetConfig.utilities.toasts.transparency = checked;
-                root.targetConfig.save();
+                GlobalConfig.utilities.toasts.transparency = checked;
+                GlobalConfig.save();
             }
         }
 
         SliderRow {
             last: true
             label: qsTr("Base transparency")
-            configNode: root.targetConfig.utilities.toasts
+            configNode: GlobalConfig.utilities.toasts
             propertyName: "transparencyBase"
             valueLabel: Math.round(value * 100) + "%"
-            value: root.targetConfig.utilities.toasts.transparencyBase
-            enabled: root.targetConfig.utilities.toasts.transparency
+            value: GlobalConfig.utilities.toasts.transparencyBase
+            enabled: GlobalConfig.utilities.toasts.transparency
             onMoved: v => {
-                root.targetConfig.utilities.toasts.transparencyBase = v;
-                root.targetConfig.save();
+                GlobalConfig.utilities.toasts.transparencyBase = v;
+                GlobalConfig.save();
             }
         }
 

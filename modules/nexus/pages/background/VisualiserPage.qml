@@ -120,15 +120,15 @@ PageBase {
             Layout.fillWidth: true
             label: qsTr("Visualiser bars")
             subtext: qsTr("Number of bars in the audio visualisers")
-            configNode: root.targetConfig.services
+            configNode: GlobalConfig.services
             propertyName: "visualiserBars"
-            value: root.targetConfig.services.visualiserBars
+            value: GlobalConfig.services.visualiserBars
             from: 10
             to: 120
             stepSize: 2
             onMoved: v => {
-                root.targetConfig.services.visualiserBars = v;
-                root.targetConfig.save();
+                GlobalConfig.services.visualiserBars = v;
+                GlobalConfig.save();
             }
         }
     }
