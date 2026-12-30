@@ -9,6 +9,7 @@ import qs.components.controls
 import qs.services
 import Caelestia.Services
 import QtQuick.Effects
+import Caelestia.Scheme
 import qs.utils
 import "../dash" as DashTab
 
@@ -77,7 +78,7 @@ Item {
 
                     visible: Config.dashboard.colorizeMediaGif && !Config.dashboard.useMediaShapes
                     colorization: 1
-                    colorizationColor: Colours.palette.m3primary
+                    colorizationColor: Colours.palette.primary
                 }
 
                 DashTab.MediaShapes {

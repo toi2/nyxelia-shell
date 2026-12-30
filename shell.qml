@@ -17,7 +17,6 @@ import "modules"
 import "modules/drawers"
 import "modules/background"
 import "modules/shimeji"
-import "modules/areapicker"
 import "modules/lock"
 import QtQuick
 import "modules/polkit"
@@ -41,7 +40,6 @@ ShellRoot {
     BadAppleOverlay {}
 
     Drawers {}
-    AreaPicker {}
 
     Loader {
         active: Config.lock.enabled
@@ -58,7 +56,9 @@ ShellRoot {
     }
 
     Shortcuts {}
+    IpcReceiver {}
     BatteryMonitor {}
+    BlurController {}
     GameMode {}
     IdleInhibit {}
     IdleMonitors {}
@@ -70,6 +70,8 @@ ShellRoot {
         Notifs;
         Players;
         Brightness;
+        LibConfig;
+        WallpaperExtras;
 
         if (GlobalConfig.utilities.vpn.enabled)
             VPN;

@@ -93,7 +93,7 @@ class BackgroundConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, videoWallpaperPauseOnTiled, false)
     CONFIG_PROPERTY(bool, videoWallpaperPauseOnAllDisplays, false)
     CONFIG_PROPERTY(bool, videoWallpaperMuteOnMedia, false)
-    CONFIG_ENUM_PROPERTY(WallpaperTransition, wallpaperTransition, WallpaperTransition::Crossfade)
+    CONFIG_ENUM_PROPERTY(WallpaperTransition, wallpaperTransition, WallpaperTransition::Shapes)
     CONFIG_SUBOBJECT(DesktopClock, desktopClock)
     CONFIG_SUBOBJECT(DesktopLyrics, desktopLyrics)
     CONFIG_SUBOBJECT(BackgroundVisualiser, visualiser)

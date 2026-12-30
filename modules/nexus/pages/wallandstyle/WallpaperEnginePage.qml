@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Caelestia
 import Caelestia.Config
 import Caelestia.Models
 import qs.services
-import qs.utils
 import qs.components.controls
 import qs.modules.nexus.common
 
@@ -30,16 +28,16 @@ PageBase {
                 first: true
                 icon: "volume_up"
                 label: qsTr("Volume")
-                valueLabel: Math.round(Wallpapers.weVolume * 100) + "%"
-                value: Wallpapers.weVolume
-                onMoved: v => Wallpapers.weVolume = v
+                valueLabel: Math.round(WallpaperExtras.weVolume * 100) + "%"
+                value: WallpaperExtras.weVolume
+                onMoved: v => WallpaperExtras.weVolume = v
             }
 
             ToggleRow {
                 last: true
                 text: qsTr("Mute")
-                checked: Wallpapers.weSilent
-                onToggled: Wallpapers.weSilent = checked
+                checked: WallpaperExtras.weSilent
+                onToggled: WallpaperExtras.weSilent = checked
             }
         }
 
@@ -51,7 +49,7 @@ PageBase {
 
             Repeater {
                 model: {
-                    let walls = Wallpapers.list.filter(w => Wallpapers.getCategoryFor(w) === "Wallpaper Engine");
+                    let walls = [...(WallpaperExtras.grouped[WallpaperExtras.weCategory] ?? [])];
                     
                     walls.sort((a, b) => a.name.localeCompare(b.name));
                     while (walls.length < Config.nexus.wallpapersPerRow)
@@ -65,19 +63,10 @@ PageBase {
                     opacity: modelData ? 1 : 0
                     enabled: modelData
 
-                    source: modelData ? Wallpapers.getThumbnailPath(modelData.path) : ""
-                    realPath: modelData ? modelData.path : ""
-                    text: {
-                        if (!modelData) return "";
-                        let content = CUtils.readFile(modelData.path);
-                        try {
-                            let json = JSON.parse(content);
-                            if (json.title) return json.title;
-                        } catch (e) {}
-                        return modelData.parentDir.split('/').pop();
-                    }
+                    source: modelData ? WallpaperExtras.imageFor(modelData.path) : ""
+                    text: modelData ? WallpaperExtras.nameFor(modelData) : ""
                     onClicked: {
-                        Wallpapers.setWallpaper(modelData.path);
+                        WallpaperExtras.setWallpaper(modelData.path);
                     }
                 }
             }

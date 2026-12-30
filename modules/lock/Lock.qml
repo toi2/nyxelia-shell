@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Io
 import Caelestia.Config
 import Caelestia.Services
 import qs.components.misc
@@ -86,7 +86,7 @@ Scope {
         onPressed: SessionManager.unlockRequested()
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function lock(): void {
             SessionManager.lockRequested();
         }

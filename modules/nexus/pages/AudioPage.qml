@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.services
@@ -109,7 +110,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             text: qsTr("Sound effects")
             font: Tokens.font.body.small
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
         }
 
         ToggleRow {
@@ -205,7 +206,7 @@ PageBase {
             Layout.topMargin: Tokens.spacing.large - parent.spacing
             text: qsTr("Notification silencing")
             font: Tokens.font.body.small
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
         }
 
         StyledText {
@@ -213,7 +214,7 @@ PageBase {
             Layout.leftMargin: Tokens.padding.small
             Layout.bottomMargin: Tokens.spacing.medium
             text: qsTr("Mute notification sounds for specific apps")
-            color: Colours.palette.m3outline
+            color: Colours.palette.outline
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
         }
@@ -248,7 +249,7 @@ PageBase {
 
                     width: implicitWidth
                     height: implicitHeight
-                    color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
+                    color: Colours.layer(Colours.palette.surfaceContainer, 2)
                     radius: Tokens.rounding.large
                     implicitWidth: chipLayout.implicitWidth + Tokens.padding.medium * 2
                     implicitHeight: chipLayout.implicitHeight + Tokens.padding.extraSmall * 2

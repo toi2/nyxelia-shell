@@ -6,11 +6,12 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
-import Caelestia.Blobs
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components
 import qs.components.containers
+import qs.components.effects
 import qs.services
 import qs.modules.bar
 
@@ -21,6 +22,7 @@ StyledWindow {
 
     readonly property alias bar: bar
     readonly property alias interactionWrapper: interactions
+    readonly property alias panelBlobs: blobs
 
     readonly property ScreenState screenState: ShellState.forScreen(screen)
 
@@ -35,8 +37,9 @@ StyledWindow {
     readonly property real roundingScale: (RuntimeState.gameMode && GlobalConfig.utilities.gameMode.disableHyprlandGaps ? 0 : 1) * (1 - fsTransitionProg)
     readonly property real shadowOpacity: 0.7 * (1 - fsTransitionProg)
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
+    readonly property bool panelsAboveToplevels: !hasFullscreen || WlrLayershell.layer === WlrLayer.Overlay
 
-    property color surfaceColour: Colours.tPalette.m3surface
+    property color surfaceColour: Colours.tPalette.surface
 
     readonly property int dragMaskPadding: {
         if (focusGrab.active || panels.popouts.isDetached)
@@ -133,7 +136,7 @@ StyledWindow {
     StyledRect {
         anchors.fill: parent
         opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
-        color: Colours.palette.m3scrim
+        color: "black"
 
         Behavior on opacity {
             Anim {
@@ -147,182 +150,26 @@ StyledWindow {
 
         Config.screen: root.screen.name
         anchors.fill: parent
-        opacity: GlobalConfig.appearance.pitchBlack ? 1 : (Colours.transparency.enabled ? Colours.transparency.base : root.surfaceColour.a)
+        opacity: GlobalConfig.appearance.pitchBlack ? 1 : root.surfaceColour.a
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
             blurMax: 15
-            shadowColor: Qt.alpha(Colours.palette.m3shadow, Math.max(0, root.shadowOpacity))
+            shadowColor: Qt.alpha("black", Math.max(0, root.shadowOpacity))
         }
 
-        BlobGroup {
-            id: blobGroup
+        PanelBlobs {
+            id: blobs
 
+            anchors.fill: parent
+            panels: panels
+            bar: bar
             color: GlobalConfig.appearance.pitchBlack ? "#000000" : root.surfaceColour
             smoothing: root.contentItem.Config.border.smoothing
-        }
-
-        BlobInvertedRect {
-            Config.screen: root.screen.name
-            anchors.fill: parent
-            anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
-            group: GlobalConfig.appearance.islands ? null : blobGroup
-            visible: !GlobalConfig.appearance.islands
-            radius: Config.border.rounding * root.roundingScale
-            borderLeft: (Config.bar.position === "left" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderRight: (Config.bar.position === "right" ? bar.implicitWidth : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderTop: (Config.bar.position === "top" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-            borderBottom: (Config.bar.position === "bottom" ? bar.implicitHeight : root.borderThickness) - anchors.margins - root.sdfBorderOffset
-        }
-
-        BlobRect {
-            visible: GlobalConfig.appearance.islands
-            group: GlobalConfig.appearance.islands ? blobGroup : null
-            x: bar.x
-            y: bar.y
-            implicitWidth: bar.width
-            implicitHeight: bar.height
-            radius: Tokens.rounding.extraLarge
-            deformScale: (0.1 * Config.appearance.deformScale) / 10000
-        }
-
-        PanelBg {
-            id: dashBg
-
-            panel: panels.dashboard
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: launcherBg
-
-            panel: panels.launcher
-            deformAmount: 0.1
-        }
-
-        PanelBg {
-            id: sessionBg
-
-            panel: panels.sessionWrapper
-            deformAmount: 0.2
-            x: panels.sessionWrapper.x + panels.leftMargin
-            implicitWidth: panels.sessionWrapper.width
-        }
-
-        PanelBg {
-            id: sidebarBg
-
-            panel: panels.sidebar
-            deformAmount: 0.03
-            implicitHeight: panel.height * (1 / rawDeformMatrix.m22) + 2
-            
-            property bool connectedToPopout: (Config.bar.position === "top" || Config.bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
-            
-            exclude: {
-                let arr = [];
-                if (panels.sidebar.offsetScale <= 0.08) arr.push(utilsBg);
-                if (connectedToPopout) arr.push(popoutBg);
-                return arr;
-            }
-            
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-            topRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "top" && connectedToPopout) ? 0 : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((Config.bar.position === "bottom" && connectedToPopout) ? 0 : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius))
-        }
-
-        PanelBg {
-            id: osdBg
-
-            panel: panels.osdWrapper
-            deformAmount: 0.25
-            x: panels.osdWrapper.x + panels.leftMargin
-            implicitWidth: panels.osdWrapper.width
-        }
-
-        PanelBg {
-            id: workspaceOverviewBg
-            
-            panel: panels.workspaceOverview
-            deformAmount: 0.03
-            
-            exclude: []
-            
-            property bool isAnchoredRight: Config.bar.position === "right"
-            topRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (!isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (isAnchoredRight ? radius : Math.max(0, Math.min(1, panels.workspaceOverview.offsetScale / 0.3)) * radius)
-        }
-
-        PanelBg {
-            id: notifsBg
-
-            panel: panels.notifications
-        }
-
-        PanelBg {
-            id: utilsBg
-
-            panel: panels.utilities
-            deformAmount: panels.sidebar.visible ? 0.1 : 0.15
-            exclude: panels.sidebar.offsetScale > 0.08 ? [] : [sidebarBg]
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            topRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "right" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : (Config.bar.position === "bottom" ? radius : Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius))
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : (Config.bar.position === "bottom" ? Math.max(0, Math.min(1, panels.sidebar.offsetScale / 0.3)) * radius : radius)
-        }
-
-        PanelBg {
-            id: popoutBg
-
-            // Extra width/height to prevent dynamic movement deformation partially detaching panel from bar
-            property real extraShift: panels.popouts.isDetached ? 0 : 0.2
-            property bool connectedToSidebar: (bar.position === "top" || bar.position === "bottom") && panels.popouts.sidebarOpen && panels.popouts.currentSection === "end" && panels.popouts.implicitWidth <= Tokens.sizes.sidebar.width + 1 && !panels.popouts.isDockPopout
-
-            panel: panels.popoutsWrapper
-            deformAmount: connectedToSidebar ? 0.03 : (panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1)
-            exclude: connectedToSidebar ? [sidebarBg] : []
-            
-            x: {
-                const baseX = panels.popoutsWrapper.x + panels.popouts.x + panels.leftMargin;
-                if (bar.position === "left")
-                    return baseX - panels.popouts.implicitWidth * extraShift;
-                return baseX;
-            }
-            implicitWidth: {
-                if (bar.position === "left" || bar.position === "right")
-                    return panels.popouts.implicitWidth * (1 + extraShift);
-                return panels.popouts.implicitWidth;
-            }
-            
-            bottomLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
-            bottomRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "top" && connectedToSidebar) ? 0 : radius)
-            topLeftRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
-            topRightRadius: GlobalConfig.appearance.islands ? radius : ((bar.position === "bottom" && connectedToSidebar) ? 0 : radius)
-
-            y: {
-                const baseY = panels.popoutsWrapper.y + panels.popouts.y + panels.topMargin;
-                if (bar.position === "top")
-                    return baseY - panels.popouts.implicitHeight * extraShift;
-                if (bar.position === "bottom" && connectedToSidebar)
-                    return baseY - Tokens.spacing.medium - 10;
-                return baseY;
-            }
-            implicitHeight: {
-                if (bar.position === "top" || bar.position === "bottom") {
-                    let h = panels.popouts.implicitHeight * (1 + extraShift);
-                    if (connectedToSidebar) h += Tokens.spacing.medium + 10;
-                    return h;
-                }
-                return panels.popouts.implicitHeight;
-            }
-
-            Behavior on extraShift {
-                Anim {
-                    type: Anim.DefaultSpatial
-                }
-            }
+            deformScale: Config.appearance.deformScale
+            borderThickness: root.borderThickness
+            borderRounding: Config.border.rounding * root.roundingScale
+            sdfBorderOffset: root.sdfBorderOffset
         }
     }
 
@@ -438,36 +285,37 @@ StyledWindow {
             screenState: root.screenState
             bar: bar
             borderThickness: root.borderThickness
+            fullscreen: root.hasFullscreen
 
-            utilities.horizontalStretch: (sidebarBg.rawDeformMatrix.m11 - 1) / 2 + 1
-            utilities.deformMatrix: utilsBg.rawDeformMatrix
+            utilities.horizontalStretch: (blobs.sidebar.rawDeformMatrix.m11 - 1) / 2 + 1
+            utilities.deformMatrix: blobs.utilities.rawDeformMatrix
 
             dashboard.transform: Matrix4x4 {
-                matrix: dashBg.deformMatrix
+                matrix: blobs.dashboard.deformMatrix
             }
             launcher.transform: Matrix4x4 {
-                matrix: launcherBg.deformMatrix
+                matrix: blobs.launcher.deformMatrix
             }
             session.transform: Matrix4x4 {
-                matrix: sessionBg.deformMatrix
+                matrix: blobs.session.deformMatrix
             }
             sidebar.transform: Matrix4x4 {
-                matrix: sidebarBg.deformMatrix
+                matrix: blobs.sidebar.deformMatrix
             }
             osd.transform: Matrix4x4 {
-                matrix: osdBg.deformMatrix
+                matrix: blobs.osd.deformMatrix
             }
             notifications.transform: Matrix4x4 {
-                matrix: notifsBg.deformMatrix
+                matrix: blobs.notifications.deformMatrix
             }
             workspaceOverview.transform: Matrix4x4 {
-                matrix: workspaceOverviewBg.deformMatrix
+                matrix: blobs.workspaceOverview.deformMatrix
             }
             utilities.transform: Matrix4x4 {
-                matrix: utilsBg.deformMatrix
+                matrix: blobs.utilities.deformMatrix
             }
             popouts.transform: Matrix4x4 {
-                matrix: popoutBg.deformMatrix
+                matrix: blobs.popouts.deformMatrix
             }
         }
 
@@ -482,14 +330,9 @@ StyledWindow {
         }
     }
 
-    Loader {
+    InvertedCorners {
         anchors.fill: parent
-        asynchronous: true
-        active: Config.border.screenRounding * root.roundingScale > 0
-
-        sourceComponent: ScreenCorners {
-            radius: Config.border.screenRounding * root.roundingScale
-        }
+        radius: Config.border.screenRounding * root.roundingScale
     }
 
     ShellState.ComponentRef {
@@ -514,20 +357,5 @@ StyledWindow {
         screen: root.screen
         slot: "panels"
         component: panels
-    }
-
-    component PanelBg: BlobRect {
-        required property Item panel
-        property real deformAmount: 0.15
-        Config.screen: root.screen.name
-
-        visible: panel.visible
-        group: panel.visible ? blobGroup : null
-        x: panel.x + panels.leftMargin
-        y: panel.y + panels.topMargin
-        implicitWidth: panel.width
-        implicitHeight: panel.height
-        radius: Tokens.rounding.extraLarge
-        deformScale: (deformAmount * Config.appearance.deformScale) / 10000
     }
 }

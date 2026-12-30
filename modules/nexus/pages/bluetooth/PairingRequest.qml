@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import Caelestia.Scheme
 import Caelestia.Services
 import qs.components
 import qs.components.controls
@@ -63,7 +64,7 @@ ConnectedRect {
                     return "";
                 }
             }
-            color: Colours.palette.m3onSurfaceVariant
+            color: Colours.palette.onSurfaceVariant
             font: Tokens.font.body.small
             wrapMode: Text.WordWrap
         }
@@ -72,7 +73,7 @@ ConnectedRect {
             Layout.alignment: Qt.AlignHCenter
             visible: BtPairing.code !== ""
             text: BtPairing.code
-            color: Colours.palette.m3primary
+            color: Colours.palette.primary
             font: Tokens.font.headline.large
         }
 

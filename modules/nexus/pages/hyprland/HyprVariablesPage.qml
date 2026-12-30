@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Widgets
 import Caelestia
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.containers
@@ -79,7 +80,7 @@ PageBase {
                     text: sroot.subtext
                     visible: text !== ""
                     font: Tokens.font.label.small
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     elide: Text.ElideRight
                 }
             }
@@ -176,7 +177,7 @@ PageBase {
                     text: nroot.subtext
                     visible: text !== ""
                     font: Tokens.font.label.small
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                     elide: Text.ElideRight
                 }
             }
@@ -287,7 +288,7 @@ PageBase {
                                 Layout.fillWidth: true
                                 visible: text
                                 text: (appItem.modelData.comment || appItem.modelData.genericName) ?? ""
-                                color: Colours.palette.m3outline
+                                color: Colours.palette.outline
                                 font: Tokens.font.label.small
                                 elide: Text.ElideRight
                             }
@@ -297,7 +298,7 @@ PageBase {
                             visible: Strings.testRegexList(GlobalConfig.launcher.favouriteApps, appItem.modelData.id)
                             text: "favorite"
                             fill: 1
-                            color: Colours.palette.m3primary
+                            color: Colours.palette.primary
                             fontStyle: Tokens.font.icon.small
                         }
                     }

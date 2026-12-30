@@ -63,9 +63,9 @@ QtObject {
             if (root.currentPinCode)
                 body += qsTr("\nPIN: %1").arg(root.currentPinCode)
             root.currentNotification = Notifs.addCustomNotification(
+                "Quick Share",
                 qsTr("Incoming file"),
                 body,
-                "",
                 [
                     { text: qsTr("Decline"), invoke: function() { QuickShareService.rejectIncomingTransfer(); } },
                     { text: qsTr("Accept"), invoke: function() { QuickShareService.acceptIncomingTransfer(); } }
@@ -84,7 +84,7 @@ QtObject {
         })
         QuickShareService.transferFinished.connect(function(deviceId, success) {
             if (root.currentNotification) {
-                root.currentNotification.close();
+                root.currentNotification.dismiss();
                 root.currentNotification = null;
             }
             root.currentDeviceName = ""

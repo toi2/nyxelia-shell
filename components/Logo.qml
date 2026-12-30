@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.services
+import Caelestia.Scheme
 
 // The Nyxelia logo: a veil sweeping across a crescent moon and a star
 Item {
@@ -9,9 +9,9 @@ Item {
     readonly property real designWidth: 128
     readonly property real designHeight: 104
 
-    property color topColour: Colours.palette.m3primary
+    property color topColour: Colours.palette.primary
     property color bottomColour: Qt.alpha(topColour, 0.65)
-    property color starColour: Colours.palette.m3tertiary
+    property color starColour: Colours.palette.tertiary
 
     implicitWidth: designWidth
     implicitHeight: designHeight

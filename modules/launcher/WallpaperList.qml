@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
-import Caelestia
+import Caelestia.Scheme
 import qs.components.controls
 import qs.services
-import qs.utils
 import qs.modules.launcher.items
+import qs.modules.launcher.services
 
 PathView {
     id: root
@@ -81,7 +81,7 @@ PathView {
             return 0;
 
         const maxItemsOnScreen = Math.floor(maxWidth / itemWidth);
-        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, scriptModel.values.length);
+        const visible = Math.min(maxItemsOnScreen, Config.launcher.maxWallpapers, count);
 
         if (visible === 2)
             return 1;
@@ -96,41 +96,28 @@ PathView {
         readonly property string search: root.search.text.split(" ").slice(1).join(" ")
 
         values: {
-            if (search) {
-                const allWalls = Wallpapers.query(search);
-                const targetCategory = contentList.currentWallpaperTab;
-                const baseDir = Paths.wallsdir;
-                if (targetCategory === "Main") {
-                    return allWalls.filter(w => w.parentDir === baseDir);
-                } else {
-                    return allWalls.filter(w => {
-                        let cat = w.parentDir.slice(baseDir.length + 1);
-                        if (cat.includes("/")) cat = cat.slice(0, cat.indexOf("/"));
-                        return cat === targetCategory;
-                    });
-                }
-            } else {
-                return Wallpapers.grouped[contentList.currentWallpaperTab] || [];
-            }
+            const category = root.contentList.currentWallpaperTab;
+            if (search)
+                return WallpaperSearch.query(search).filter(w => WallpaperExtras.categoryFor(w) === category);
+            return WallpaperExtras.grouped[category] ?? [];
         }
         onValuesChanged: {
-            let idx = search ? 0 : values.findIndex(w => w.path === Wallpapers.actualCurrent);
-            root.currentIndex = Math.max(0, idx);
-            if (values.length > 0 && root.currentIndex >= 0 && root.currentIndex < values.length) {
-                previewTimer.restart();
-            }
+            root.currentIndex = search ? 0 : Math.max(0, values.findIndex(w => WallpaperExtras.isCurrent(w)));
+            previewTimer.restart();
         }
     }
 
-    Component.onCompleted: currentIndex = Wallpapers.list.findIndex(w => w.path === Wallpapers.actualCurrent)
-    Component.onDestruction: Wallpapers.stopPreview()
+    Component.onDestruction: {
+        Wallpapers.reset();
+        Colours.reset();
+    }
 
     Timer {
         id: previewTimer
         interval: 100
         onTriggered: {
             if (root.currentItem)
-                Wallpapers.preview((root.currentItem as WallpaperItem).modelData.path);
+                WallpaperExtras.setWallpaper((root.currentItem as WallpaperItem).modelData.path, false);
         }
     }
 

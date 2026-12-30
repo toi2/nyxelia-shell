@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import Caelestia.Scheme
 import qs.components
-import qs.services
 
 Item {
     id: root
@@ -37,9 +37,9 @@ Item {
         readonly property real designWidth: 128
         readonly property real designHeight: 104
 
-        property color topColour: Colours.palette.m3primary
+        property color topColour: Colours.palette.primary
         property color bottomColour: Qt.alpha(topColour, 0.65)
-        property color starColour: Colours.palette.m3tertiary
+        property color starColour: Colours.palette.tertiary
 
         implicitWidth: designWidth
         implicitHeight: designHeight

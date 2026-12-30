@@ -3,16 +3,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
-import Caelestia.Images
 import Caelestia.Models
+import Caelestia.Multimedia
+import Caelestia.Scheme
 import qs.components
 import qs.components.controls
 import qs.components.filedialog
-import qs.services
 import qs.utils
 import qs.modules.nexus.common
 
@@ -22,54 +21,29 @@ PageBase {
     title: qsTr("Select wallpaper")
     isSubPage: true
 
+    readonly property list<color> sortColors: ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00"]
     property color sortColor: "transparent"
-    property var colorDistances: ({})
-    property int sortVersion: 0
-    property var wallpaperColors: ({})
+    readonly property bool sortByColour: sortColor.a > 0
+    property var dominantColours: ({})
 
-    readonly property var sortColors: ["#e53935" // Red
-        , "#1e88e5" // Blue
-        , "#43a047" // Green
-        , "#fdd835" // Yellow
-        , "#8e24aa" // Purple
-        , "#fb8c00"  // Orange
-    ]
-
-    function colorDistance(c1: color, c2: color): real {
-        const dr = c1.r - c2.r;
-        const dg = c1.g - c2.g;
-        const db = c1.b - c2.b;
-        return Math.sqrt(dr * dr + dg * dg + db * db);
+    function colourDistance(path: string): real {
+        const colour = dominantColours[path];
+        if (!colour)
+            return Infinity;
+        return Math.hypot(colour.r - sortColor.r, colour.g - sortColor.g, colour.b - sortColor.b);
     }
 
-    function toggleSortColor(color: color) {
-        if (root.sortColor === color) {
-            root.sortColor = "transparent";
-        } else {
-            root.sortColor = color;
-            root.analyzeColors();
-        }
-    }
-
-    function analyzeColors() {
-        const walls = Wallpapers.list;
-        const baseDir = Paths.wallsdir;
-        const newDistances = {};
-
-        for (const w of walls) {
-            if (w.parentDir === baseDir) {
-                newDistances[w.path] = colorDistance(root.wallpaperColors[w.path] ?? "black", root.sortColor);
-            }
-        }
-
-        root.colorDistances = newDistances;
-        root.sortVersion++;
-    }
-
-    onSortColorChanged: {
-        if (sortColor === "transparent") {
-            wallpaperColors = ({});
-            colorDistances = ({});
+    function matchesFilter(name: string): bool {
+        const isGif = name.toLowerCase().endsWith(".gif");
+        switch (nState?.wallpaperFilterType ?? "all") {
+        case "video":
+            return Images.isVideo(name);
+        case "gif":
+            return isGif;
+        case "image":
+            return Images.isValidImageByName(name) && !isGif;
+        default:
+            return true;
         }
     }
 
@@ -78,6 +52,33 @@ PageBase {
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.small
+
+        // Analyse outside of the grid, so sorting the grid doesn't restart the analysis
+        Instantiator {
+            id: analysers
+
+            property var results: ({})
+
+            active: root.sortByColour
+            model: root.sortByColour ? Wallpapers.model.entries.filter(w => w.parentDir === LibConfig.wallpapersDir).map(w => w.path) : []
+
+            delegate: VisualAnalyser {
+                required property string modelData
+
+                source: modelData
+                onDominantColourChanged: {
+                    analysers.results[modelData] = dominantColour;
+                    resortTimer.start();
+                }
+            }
+        }
+
+        Timer {
+            id: resortTimer
+
+            interval: 200
+            onTriggered: root.dominantColours = Object.assign({}, analysers.results)
+        }
 
         SectionHeader {
             first: true
@@ -102,9 +103,8 @@ PageBase {
                 FileDialog {
                     id: browseDialog
 
-                    title: Tr.tr("Select an image")
-                    filterLabel: Tr.tr("Image files")
-                    filters: Images.validImageExtensions
+                    title: Tr.tr("Select a wallpaper")
+                    filters: FileSystemModel.Images | FileSystemModel.Videos
                     onAccepted: path => {
                         Wallpapers.setWallpaper(path);
                     }
@@ -236,141 +236,25 @@ PageBase {
             Row {
                 spacing: Tokens.spacing.medium
 
-                // Red button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#e53935"
+                Repeater {
+                    model: root.sortColors
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#e53935" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
+                    StyledRect {
+                        id: colourButton
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#e53935")
-                    }
-                }
+                        required property color modelData
+                        readonly property bool selected: Qt.colorEqual(root.sortColor, modelData)
 
-                // Blue button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#1e88e5"
+                        implicitWidth: 36
+                        implicitHeight: 36
+                        radius: Tokens.rounding.full
+                        color: modelData
+                        border.width: selected ? 3 : 0
+                        border.color: Colours.palette.onSurface
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#1e88e5" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#1e88e5")
-                    }
-                }
-
-                // Green button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#43a047"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#43a047" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#43a047")
-                    }
-                }
-
-                // Yellow button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#fdd835"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#fdd835" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#fdd835")
-                    }
-                }
-
-                // Purple button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#8e24aa"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#8e24aa" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#8e24aa")
-                    }
-                }
-
-                // Orange button
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: Tokens.rounding.full
-                    color: "#fb8c00"
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: parent.radius
-                        color: "transparent"
-                        border.width: root.sortColor === "#fb8c00" ? 3 : 0
-                        border.color: Colours.palette.m3onSurface
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.toggleSortColor("#fb8c00")
+                        StateLayer {
+                            onClicked: root.sortColor = colourButton.selected ? "transparent" : colourButton.modelData
+                        }
                     }
                 }
             }
@@ -447,35 +331,17 @@ PageBase {
                 id: localWalls
 
                 model: {
-                    const walls = Wallpapers.list;
-                    const baseDir = Paths.wallsdir;
+                    const walls = Wallpapers.model.entries;
+                    const baseDir = LibConfig.wallpapersDir;
                     const categories = {};
                     const list = [];
-                    const filter = root.nState ? root.nState.wallpaperFilterType : "all";
 
                     for (const w of walls) {
-                        const isVid = Images.isVideo(w.name);
-                        const isGif = w.name.toLowerCase().endsWith(".gif");
-                        const isImg = Images.isValidImageByName(w.name) && !isGif;
-
-                        let matches = false;
-                        if (filter === "all") {
-                            matches = true;
-                        } else if (filter === "video" && isVid) {
-                            matches = true;
-                        } else if (filter === "gif" && isGif) {
-                            matches = true;
-                        } else if (filter === "image" && isImg) {
-                            matches = true;
-                        }
-
-                        if (!matches)
+                        if (!root.matchesFilter(w.name))
                             continue;
 
                         if (w.parentDir !== baseDir) {
-                            const category = Wallpapers.getCategoryFor(w);
-                            if (category === "Wallpaper Engine")
-                                continue;
+                            const category = Wallpapers.categoryFor(w);
                             if (category && (!(category in categories) || categories[category].name.localeCompare(w.name) > 0))
                                 categories[category] = w;
                         } else {
@@ -487,16 +353,7 @@ PageBase {
                         list.push(categories[cat]);
                     }
 
-                    // Sort by color distance if sortColor is set
-                    if (root.sortColor !== "transparent") {
-                        list.sort((a, b) => {
-                            const distA = root.colorDistances[a.path] ?? 999999;
-                            const distB = root.colorDistances[b.path] ?? 999999;
-                            return distA - distB;
-                        });
-                    } else {
-                        list.sort((a, b) => a.name.localeCompare(b.name));
-                    }
+                    list.sort((a, b) => (root.sortByColour && root.colourDistance(a.path) - root.colourDistance(b.path)) || a.name.localeCompare(b.name));
 
                     while (list.length < Config.nexus.wallpapersPerRow)
                         list.push(null);
@@ -512,47 +369,23 @@ PageBase {
                     opacity: modelData ? 1 : 0
                     enabled: modelData
 
-                    source: modelData ? Wallpapers.getThumbnailPath(modelData.path) : ""
-                    realPath: modelData ? modelData.path : ""
+                    source: modelData ? modelData.path : ""
                     text: {
                         if (!modelData)
                             return "";
 
-                        if (modelData.parentDir !== Paths.wallsdir) {
-                            const category = Wallpapers.getCategoryFor(modelData);
+                        if (modelData.parentDir !== LibConfig.wallpapersDir) {
+                            const category = Wallpapers.categoryFor(modelData);
                             return category.slice(0, 1).toUpperCase() + category.slice(1);
                         }
                         return modelData.name;
                     }
                     onClicked: {
-                        if (modelData.parentDir !== Paths.wallsdir) {
-                            root.nState.selectedWallpaperCategory = Wallpapers.getCategoryFor(modelData);
+                        if (modelData.parentDir !== LibConfig.wallpapersDir) {
+                            root.nState.selectedWallpaperCategory = Wallpapers.categoryFor(modelData);
                             root.nState.openSubPage(2); // Category page
                         } else {
                             Wallpapers.setWallpaper(modelData.path);
-                        }
-                    }
-
-                    // Analyze color when image loads and sorting is active
-                    onSourceChanged: {
-                        if (root.sortColor !== "transparent" && modelData && modelData.parentDir === Paths.wallsdir) {
-                            colorAnalyzer.source = Wallpapers.getThumbnailPath(modelData.path);
-                        }
-                    }
-
-                    ImageAnalyser {
-                        id: colorAnalyzer
-
-                        rescaleSize: 64
-                        onDominantColourChanged: {
-                            if (modelData) {
-                                root.wallpaperColors[modelData.path] = dominantColour;
-                                // Update distance for this wallpaper
-                                if (root.sortColor !== "transparent") {
-                                    root.colorDistances[modelData.path] = root.colorDistance(dominantColour, root.sortColor);
-                                    root.sortVersion++;
-                                }
-                            }
                         }
                     }
                 }
@@ -567,7 +400,7 @@ PageBase {
             visible: active
 
             sourceComponent: StyledRect {
-                color: Colours.tPalette.m3surfaceContainer
+                color: Colours.tPalette.surfaceContainer
                 radius: Tokens.rounding.extraLarge
                 implicitHeight: noWallsLayout.implicitHeight + Tokens.padding.extraExtraLarge * 2
 
@@ -580,14 +413,14 @@ PageBase {
                     MaterialIcon {
                         Layout.alignment: Qt.AlignHCenter
                         text: "hide_image"
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         fontStyle: Tokens.font.icon.extraLarge
                     }
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
                         text: Tr.tr("No local wallpapers found")
-                        color: Colours.palette.m3outline
+                        color: Colours.palette.outline
                         font: Tokens.font.title.small
                     }
                 }

@@ -3,12 +3,11 @@ import Quickshell
 import Caelestia.Config
 import Caelestia.Models
 import Caelestia.Multimedia
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components
 import qs.components.effects
-import qs.components.images
 import qs.services
-import qs.utils
 
 Item {
     id: root
@@ -33,7 +32,7 @@ Item {
 
         radius: Tokens.rounding.large
         onClicked: {
-            Wallpapers.setWallpaper(root.modelData.path);
+            WallpaperExtras.setWallpaper(root.modelData.path);
             root.screenState.launcher = false;
         }
     }
@@ -56,7 +55,7 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: Tokens.padding.large
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.large
 
         implicitWidth: Tokens.sizes.launcher.wallpaperWidth
@@ -65,7 +64,7 @@ Item {
         MaterialIcon {
             anchors.centerIn: parent
             text: "image"
-            color: Colours.tPalette.m3outline
+            color: Colours.tPalette.outline
             fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).weight(Font.DemiBold).build()
             visible: !thumbImg.ready
         }
@@ -73,7 +72,7 @@ Item {
         Visual {
             id: thumbImg
             anchors.fill: parent
-            source: root.modelData.path
+            source: WallpaperExtras.imageFor(root.modelData.path)
             playing: (root.PathView.isCurrentItem && PersistentState.wallpaperPlaying) || stateLayer.containsMouse
         }
     }
@@ -89,17 +88,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         renderType: Text.QtRendering
-        text: {
-            if (root.modelData.name === "project.json") {
-                let content = CUtils.readFile(root.modelData.path);
-                try {
-                    let json = JSON.parse(content);
-                    if (json.title) return json.title;
-                } catch (e) {}
-                return root.modelData.path.split('/').slice(-2, -1)[0];
-            }
-            return root.modelData.name;
-        }
+        text: WallpaperExtras.nameFor(root.modelData)
         font: Tokens.font.label.medium
     }
 

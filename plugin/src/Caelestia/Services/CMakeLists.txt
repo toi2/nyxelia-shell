@@ -46,6 +46,7 @@ qml_module(caelestia-services
         QuickShare/QuickShareBle.cpp
         QuickShare/QuickShareBle.hpp
         ${PROTO_SRCS}
+        recorder.cpp
     LIBRARIES
         Qt::Concurrent
         Qt::DBus
@@ -57,6 +58,7 @@ qml_module(caelestia-services
         protobuf::libprotobuf
         OpenSSL::Crypto
         OpenSSL::SSL
+        caelestia::caelestia
         caelestia-util
         caelestia-core
         caelestia-config

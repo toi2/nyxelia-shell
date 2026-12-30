@@ -15,6 +15,7 @@ import Quickshell
 import Quickshell.Io
 import M3Shapes
 import Caelestia.Blobs
+import Caelestia.Scheme
 
 Item {
     id: root
@@ -1492,7 +1493,7 @@ Item {
                  implicitWidth: modeRow.width
                  implicitHeight: 32
                  radius: Tokens.rounding.full
-                 color: Colours.tPalette.m3surfaceContainer
+                 color: Colours.tPalette.surfaceContainer
 
                  ClipRect {
                      z: -1
@@ -1518,7 +1519,7 @@ Item {
                      width: isHistoryTab ? historyTab.width : chatTab.width
                      height: parent.height
                      radius: Tokens.rounding.full
-                     color: Colours.palette.m3primary
+                     color: Colours.palette.primary
                      x: isHistoryTab ? historyTab.x : chatTab.x
                      
                      Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
@@ -1549,13 +1550,13 @@ Item {
                              MaterialIcon {
                                  anchors.verticalCenter: parent.verticalCenter
                                  text: "chat"
-                                 color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                 color: !isHistoryTab ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                                  font: Tokens.font.icon.small
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
                                  text: "Chat"
-                                 color: !isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                 color: !isHistoryTab ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: isHistoryTab
                              }
@@ -1582,13 +1583,13 @@ Item {
                              MaterialIcon {
                                  anchors.verticalCenter: parent.verticalCenter
                                  text: "history"
-                                 color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                 color: isHistoryTab ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                                  font: Tokens.font.icon.small
                              }
                              Text {
                                  anchors.verticalCenter: parent.verticalCenter
                                  text: "History"
-                                 color: isHistoryTab ? Colours.palette.m3onPrimary : Colours.palette.m3onSurfaceVariant
+                                 color: isHistoryTab ? Colours.palette.onPrimary : Colours.palette.onSurfaceVariant
                                  font: Tokens.font.body.small
                                  visible: !isHistoryTab
                              }
@@ -1647,7 +1648,7 @@ Item {
                                  anchors.fill: parent
                                  source: emptyStateLogo
                                  colorization: 1.0
-                                 colorizationColor: Colours.palette.m3primary
+                                 colorizationColor: Colours.palette.primary
                              }
                          }
 
@@ -1658,7 +1659,7 @@ Item {
                              horizontalAlignment: Text.AlignHCenter
                              wrapMode: Text.Wrap
                              font: Tokens.font.title.medium
-                             color: Colours.palette.m3onSurfaceVariant
+                             color: Colours.palette.onSurfaceVariant
 
                              property var phrases: [
                                  "Ask away, %1!",
@@ -1698,7 +1699,7 @@ Item {
                              width: Math.min(listView.width * 0.85, footerCol.implicitWidth + Tokens.padding.medium * 2 + 8)
                              height: footerCol.implicitHeight + Tokens.padding.medium * 2
                              radius: Tokens.rounding.large
-                             color: Colours.tPalette.m3surfaceContainer
+                             color: Colours.tPalette.surfaceContainer
 
                              // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
@@ -1718,7 +1719,7 @@ Item {
                                      LoadingIndicator {
                                          width: 20
                                          height: 20
-                                         color: Colours.palette.m3primary
+                                         color: Colours.palette.primary
                                      }
                                      
                                      // M3 Expressive Animated Text Wrapper
@@ -1731,7 +1732,7 @@ Item {
                                          StyledText {
                                              id: mainText
                                              text: displayedText
-                                             color: Colours.palette.m3onSurfaceVariant
+                                             color: Colours.palette.onSurfaceVariant
                                              font: Tokens.font.body.small
                                              
                                              property string displayedText: root.currentActionText
@@ -1788,7 +1789,7 @@ Item {
                                              spacing: Tokens.spacing.small
                                              MaterialIcon {
                                                  text: "expand_more"
-                                                 color: Colours.palette.m3onSurfaceVariant
+                                                 color: Colours.palette.onSurfaceVariant
                                                  font: Tokens.font.icon.small
                                                  rotation: root.isThoughtExpanded ? 180 : 0
                                                  Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
@@ -1815,13 +1816,13 @@ Item {
                                          width: Math.min(implicitWidth, listView.width * 0.85 - Tokens.padding.medium * 2)
                                          textFormat: Text.MarkdownText
                                          text: root.currentThoughtText
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          font: Tokens.font.body.small
                                          wrapMode: Text.Wrap
                                          readOnly: true
                                          selectByMouse: true
-                                         selectionColor: Colours.palette.m3primary
-                                         selectedTextColor: Colours.palette.m3onPrimary
+                                         selectionColor: Colours.palette.primary
+                                         selectedTextColor: Colours.palette.onPrimary
                                          opacity: root.isThoughtExpanded ? 1.0 : 0.0
                                          
                                          Behavior on opacity {
@@ -1883,7 +1884,7 @@ Item {
                              width: Math.min(maxBubbleWidth, bubbleLayout.implicitWidth + Tokens.padding.medium * 2 + 8)
                              height: bubbleLayout.implicitHeight + Tokens.padding.medium * 2
                              radius: Tokens.rounding.large
-                             color: delegateItem.isUser ? Colours.palette.m3primary : Colours.tPalette.m3surfaceContainer
+                             color: delegateItem.isUser ? Colours.palette.primary : Colours.tPalette.surfaceContainer
 
                              // Asymmetric corners
                              topLeftRadius: Tokens.rounding.large
@@ -1912,13 +1913,13 @@ Item {
                                          spacing: Tokens.spacing.small
                                          Text {
                                              text: "Thought Process"
-                                             color: Colours.palette.m3onSurfaceVariant
+                                             color: Colours.palette.onSurfaceVariant
                                              font: Tokens.font.body.small
                                          }
                                          MaterialIcon {
                                              id: thoughtArrow
                                              text: "expand_more"
-                                             color: Colours.palette.m3onSurfaceVariant
+                                             color: Colours.palette.onSurfaceVariant
                                              font: Tokens.font.icon.small
                                              rotation: bubbleLayout.isExpanded ? 180 : 0
                                              Behavior on rotation { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
@@ -1956,13 +1957,13 @@ Item {
                                          
                                          text: delegateItem.isFinished ? fullThought : fullThought + (cursorVisible ? "▌" : "")
                                          
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          font: Tokens.font.body.small
                                          wrapMode: Text.Wrap
                                          readOnly: true
                                          selectByMouse: true
-                                         selectionColor: Colours.palette.m3primary
-                                         selectedTextColor: Colours.palette.m3onPrimary
+                                         selectionColor: Colours.palette.primary
+                                         selectedTextColor: Colours.palette.onPrimary
                                          opacity: bubbleLayout.isExpanded ? 1.0 : 0.0
                                          
                                          Behavior on opacity {
@@ -1991,13 +1992,13 @@ Item {
                                      
                                      text: delegateItem.isFinished ? fullText : fullText + (cursorVisible ? "▌" : "")
                                      
-                                     color: delegateItem.isUser ? Colours.palette.m3onPrimary : Colours.palette.m3onSurface
+                                     color: delegateItem.isUser ? Colours.palette.onPrimary : Colours.palette.onSurface
                                      font: Tokens.font.body.small
                                      wrapMode: Text.Wrap
                                      readOnly: true
                                      selectByMouse: true
-                                     selectionColor: Colours.palette.m3primary
-                                     selectedTextColor: Colours.palette.m3onPrimary
+                                     selectionColor: Colours.palette.primary
+                                     selectedTextColor: Colours.palette.onPrimary
 
                                      MouseArea {
                                          anchors.fill: parent
@@ -2020,7 +2021,7 @@ Item {
                      anchors.right: parent.right
                      z: 10
                      implicitHeight: Math.max(48, inputArea.implicitHeight + Tokens.padding.medium * 2)
-                     color: Colours.tPalette.m3surfaceContainer
+                     color: Colours.tPalette.surfaceContainer
                      radius: 24
 
                      ClipRect {
@@ -2066,7 +2067,7 @@ Item {
                               Layout.preferredHeight: 32
                               implicitWidth: chipMinimized ? 32 : chipLayout.implicitWidth + Tokens.padding.medium * 2
                               radius: height / 2
-                              color: selectorOpen ? Colours.palette.m3secondaryContainer : Colours.tPalette.m3surfaceContainerHigh
+                              color: selectorOpen ? Colours.palette.secondaryContainer : Colours.tPalette.surfaceContainerHigh
 
                               Behavior on color { CAnim {} }
                               Behavior on implicitWidth { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -2084,14 +2085,14 @@ Item {
                                   MaterialIcon {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: root.activeProviderIcon
-                                      color: root.selectorOpen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                      color: root.selectorOpen ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                                       font: Tokens.font.icon.small
                                   }
 
                                   StyledText {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: root.currentModel
-                                      color: root.selectorOpen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurface
+                                      color: root.selectorOpen ? Colours.palette.onSecondaryContainer : Colours.palette.onSurface
                                       font: Tokens.font.body.small
                                       width: Math.min(implicitWidth, 140)
                                       elide: Text.ElideMiddle
@@ -2104,7 +2105,7 @@ Item {
                                   MaterialIcon {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: "expand_more"
-                                      color: root.selectorOpen ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3onSurfaceVariant
+                                      color: root.selectorOpen ? Colours.palette.onSecondaryContainer : Colours.palette.onSurfaceVariant
                                       font: Tokens.font.icon.small
                                       rotation: root.selectorOpen ? 180 : 0
                                       opacity: chipMinimized ? 0 : 1
@@ -2124,8 +2125,8 @@ Item {
                                  id: inputArea
                                  verticalAlignment: TextInput.AlignVCenter
                                  placeholderText: qsTr("Ask assistant...")
-                                 color: Colours.palette.m3onSurface
-                                 placeholderTextColor: Colours.palette.m3outline
+                                 color: Colours.palette.onSurface
+                                 placeholderTextColor: Colours.palette.outline
                                  font: Tokens.font.body.small
                                  wrapMode: Text.Wrap
                                  selectByMouse: true
@@ -2159,7 +2160,7 @@ Item {
 
                              MaterialShape {
                                  anchors.fill: parent
-                                 color: root.isTyping ? Colours.palette.m3error : (inputArea.text.length > 0 ? Colours.palette.m3primary : Colours.layer(Colours.tPalette.m3surfaceContainerHigh, 2))
+                                 color: root.isTyping ? Colours.palette.error : (inputArea.text.length > 0 ? Colours.palette.primary : Colours.layer(Colours.tPalette.surfaceContainerHigh, 2))
                                  shape: root.isTyping ? MaterialShape.Cookie4Sided : MaterialShape.Arrow
                                  scale: sendMouse.pressed ? 0.6 : sendMouse.containsMouse ? 0.8 : 0.7
                                  rotation: 0
@@ -2244,7 +2245,7 @@ Item {
                           StyledRect {
                               anchors.fill: parent
                               radius: parent.radius
-                              color: Colours.palette.m3surfaceContainerLow
+                              color: Colours.palette.surfaceContainerLow
                           }
 
                           ColumnLayout {
@@ -2312,14 +2313,14 @@ Item {
                                                       MaterialIcon {
                                                           Layout.alignment: Qt.AlignVCenter
                                                           text: sectionItem.modelData.icon
-                                                          color: sectionItem.isActiveSection ? Colours.palette.m3primary : Colours.palette.m3onSurfaceVariant
+                                                          color: sectionItem.isActiveSection ? Colours.palette.primary : Colours.palette.onSurfaceVariant
                                                           font: Tokens.font.icon.small
                                                       }
 
                                                       StyledText {
                                                           Layout.alignment: Qt.AlignVCenter
                                                           text: sectionItem.modelData.label
-                                                          color: sectionItem.isActiveSection ? Colours.palette.m3onSurface : Colours.palette.m3onSurfaceVariant
+                                                          color: sectionItem.isActiveSection ? Colours.palette.onSurface : Colours.palette.onSurfaceVariant
                                                           font: Tokens.font.body.small
                                                       }
 
@@ -2328,7 +2329,7 @@ Item {
                                                           Layout.maximumWidth: sectionHeader.width * 0.5
                                                           visible: sectionItem.isActiveSection
                                                           text: root.currentModel
-                                                          color: Colours.palette.m3onSurfaceVariant
+                                                          color: Colours.palette.onSurfaceVariant
                                                           font: Tokens.font.body.small
                                                           elide: Text.ElideMiddle
                                                       }
@@ -2341,7 +2342,7 @@ Item {
                                                       MaterialIcon {
                                                           Layout.alignment: Qt.AlignVCenter
                                                           text: "expand_more"
-                                                          color: Colours.palette.m3onSurfaceVariant
+                                                          color: Colours.palette.onSurfaceVariant
                                                           font: Tokens.font.icon.small
                                                           rotation: sectionItem.expanded ? 180 : 0
 
@@ -2377,11 +2378,11 @@ Item {
                                                               Layout.fillWidth: true
                                                               implicitHeight: 32
                                                               radius: optionActive ? Tokens.rounding.medium : Tokens.rounding.extraSmall
-                                                              color: Qt.alpha(Colours.palette.m3tertiaryContainer, optionActive ? 1 : 0)
+                                                              color: Qt.alpha(Colours.palette.tertiaryContainer, optionActive ? 1 : 0)
 
                                                               StateLayer {
                                                                   radius: parent.radius
-                                                                  color: modelOption.optionActive ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurface
+                                                                  color: modelOption.optionActive ? Colours.palette.onTertiaryContainer : Colours.palette.onSurface
                                                                   onClicked: {
                                                                       root.setActiveModel(modelOption.modelData.providerId, modelOption.modelData.name);
                                                                       root.selectorOpen = false;
@@ -2394,7 +2395,7 @@ Item {
                                                                   anchors.leftMargin: Tokens.padding.small
                                                                   visible: sectionItem.modelData.id === "recent"
                                                                   text: root.providerIconForId(modelOption.modelData.providerId)
-                                                                  color: modelOption.optionActive ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurfaceVariant
+                                                                  color: modelOption.optionActive ? Colours.palette.onTertiaryContainer : Colours.palette.onSurfaceVariant
                                                                   font: Tokens.font.icon.small
                                                               }
 
@@ -2406,7 +2407,7 @@ Item {
                                                                   anchors.rightMargin: Tokens.padding.small
                                                                   verticalAlignment: Text.AlignVCenter
                                                                   text: modelOption.modelData.name
-                                                                  color: modelOption.optionActive ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurface
+                                                                  color: modelOption.optionActive ? Colours.palette.onTertiaryContainer : Colours.palette.onSurface
                                                                   font: Tokens.font.body.small
                                                                   elide: Text.ElideMiddle
                                                               }
@@ -2428,13 +2429,13 @@ Item {
                                   LoadingIndicator {
                                       width: 16
                                       height: 16
-                                      color: Colours.palette.m3primary
+                                      color: Colours.palette.primary
                                   }
 
                                   StyledText {
                                       anchors.verticalCenter: parent.verticalCenter
                                       text: qsTr("Loading models...")
-                                      color: Colours.palette.m3onSurfaceVariant
+                                      color: Colours.palette.onSurfaceVariant
                                       font: Tokens.font.body.small
                                   }
                               }
@@ -2444,7 +2445,7 @@ Item {
                                   Layout.alignment: Qt.AlignHCenter
                                   visible: root.searchResultCount === 0 && root.modelQuery.length > 0 && !root.modelsLoading
                                   text: qsTr("No models found")
-                                  color: Colours.palette.m3onSurfaceVariant
+                                  color: Colours.palette.onSurfaceVariant
                                   font: Tokens.font.body.small
                               }
                           }
@@ -2486,7 +2487,7 @@ Item {
                              anchors.fill: parent
                              anchors.margins: Tokens.spacing.small
                              radius: Tokens.rounding.medium
-                             color: Colours.tPalette.m3surfaceContainerHigh
+                             color: Colours.tPalette.surfaceContainerHigh
 
                              StateLayer {
                                  radius: Tokens.rounding.medium
@@ -2502,12 +2503,12 @@ Item {
                                      Layout.preferredWidth: 32
                                      Layout.preferredHeight: 32
                                      radius: 16
-                                     color: Colours.tPalette.m3surfaceContainerHighest
+                                     color: Colours.tPalette.surfaceContainerHighest
 
                                      MaterialIcon {
                                          anchors.centerIn: parent
                                          text: chatIcon
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          font: Tokens.font.icon.small
                                      }
                                  }
@@ -2519,7 +2520,7 @@ Item {
                                      Text {
                                          Layout.fillWidth: true
                                          text: chatTitle ? chatTitle : "New Chat"
-                                         color: Colours.palette.m3onSurface
+                                         color: Colours.palette.onSurface
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
                                      }
@@ -2528,7 +2529,7 @@ Item {
                                          Layout.fillWidth: true
                                          visible: chatPreview !== ""
                                          text: chatPreview
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          font: Tokens.font.body.small
                                          elide: Text.ElideRight
                                          maximumLineCount: 1
@@ -2538,7 +2539,7 @@ Item {
                                          Layout.fillWidth: true
                                          visible: chatUpdated !== ""
                                          text: chatUpdated
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          font: Tokens.font.label.small
                                          elide: Text.ElideRight
                                      }
@@ -2552,7 +2553,7 @@ Item {
                                      StyledRect {
                                          anchors.fill: parent
                                          radius: 12
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                          opacity: deleteMouseArea.containsMouse ? 0.12 : 0.0
                                          Behavior on opacity { NumberAnimation { duration: 150 } }
                                      }
@@ -2561,7 +2562,7 @@ Item {
                                          anchors.centerIn: parent
                                          text: "close"
                                          font: Tokens.font.icon.small
-                                         color: Colours.palette.m3onSurfaceVariant
+                                         color: Colours.palette.onSurfaceVariant
                                      }
 
                                      MouseArea {
@@ -2585,7 +2586,7 @@ Item {
                      width: clearAllLayout.implicitWidth + Tokens.padding.large * 2
                      height: 32
                      radius: 16
-                     color: Colours.palette.m3errorContainer
+                     color: Colours.palette.errorContainer
 
                      StateLayer {
                          radius: 16
@@ -2598,12 +2599,12 @@ Item {
                          spacing: Tokens.spacing.small
                          MaterialIcon {
                              text: "delete"
-                             color: Colours.palette.m3onErrorContainer
+                             color: Colours.palette.onErrorContainer
                              font: Tokens.font.icon.small
                          }
                          Text {
                              text: "Clear All"
-                             color: Colours.palette.m3onErrorContainer
+                             color: Colours.palette.onErrorContainer
                              font: Tokens.font.body.small
                          }
                      }
@@ -2617,7 +2618,7 @@ Item {
                      width: newChatLayout.implicitWidth + Tokens.padding.large * 2
                      height: 32
                      radius: 16
-                     color: Colours.palette.m3primaryContainer
+                     color: Colours.palette.primaryContainer
 
                      StateLayer {
                          radius: 16
@@ -2630,12 +2631,12 @@ Item {
                          spacing: Tokens.spacing.small
                          MaterialIcon {
                              text: "add"
-                             color: Colours.palette.m3onPrimaryContainer
+                             color: Colours.palette.onPrimaryContainer
                              font: Tokens.font.icon.small
                          }
                          Text {
                              text: "New Chat"
-                             color: Colours.palette.m3onPrimaryContainer
+                             color: Colours.palette.onPrimaryContainer
                              font: Tokens.font.body.small
                          }
                      }

@@ -5,11 +5,12 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.components.containers
 import qs.components.controls
 import qs.components.effects
-import qs.components.images
+import qs.components.widgets
 import qs.services
 import qs.utils
 
@@ -233,7 +234,7 @@ Item {
     StyledRect {
         id: detailPanel
 
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.large
 
         anchors.fill: parent
@@ -313,7 +314,7 @@ Item {
                 StyledText {
                     text: root.selectedWallpaper?.resolution || ""
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                 }
 
                 Item {
@@ -323,7 +324,7 @@ Item {
                 StyledText {
                     text: "%1 / %2".arg(root.selectedIndex + 1).arg(root.currentResults.length)
                     font: Tokens.font.body.small
-                    color: Colours.palette.m3outline
+                    color: Colours.palette.outline
                 }
             }
         }

@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.State
+import Caelestia.Services
 import qs.components
 import qs.components.containers
 import qs.services
@@ -49,10 +50,15 @@ Variants {
 
                 anchors.fill: parent
                 active: Config.background.wallpaperEnabled
-                opacity: (item && item.weActive) ? 0 : 1
 
                 sourceComponent: Wallpaper {
-                    screen: win.screen
+                    playing: {
+                        if (SessionManager.locked)
+                            return false;
+
+                        const mon = Hypr.monitorFor(win.screen);
+                        return !Hypr.hasFullscreenWindowOnWs(mon?.activeWorkspace) && !Hypr.hasFullscreenWindowOnWs(Hypr.specialWorkspaceFor(mon));
+                    }
                 }
             }
 
@@ -63,15 +69,15 @@ Variants {
                 
                 command: {
                     let cmd = ["linux-wallpaperengine", "--screen-root", win.modelData.name, "--layer", "background"];
-                    if (Wallpapers.weSilent) {
+                    if (WallpaperExtras.weSilent) {
                         cmd.push("--silent");
                     } else {
-                        cmd.push("--volume", Math.round(Wallpapers.weVolume * 100).toString());
+                        cmd.push("--volume", Math.round(WallpaperExtras.weVolume * 100).toString());
                     }
                     cmd.push(weDir);
                     return cmd;
                 }
-                running: weActive && weDir !== "" && contentItem.Config.background.wallpaperEnabled
+                running: weActive && contentItem.Config.background.wallpaperEnabled
             }
 
 

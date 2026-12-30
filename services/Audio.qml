@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import QtMultimedia
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Caelestia
 import Caelestia.Config
@@ -151,6 +150,17 @@ Singleton {
         playSound(sfxVideoStop, GlobalConfig.audio.sounds.screenRecord);
     }
 
+    Connections {
+        function onRunningChanged(): void {
+            if (Recorder.running)
+                root.playVideoRecord();
+            else
+                root.playVideoStop();
+        }
+
+        target: Recorder
+    }
+
     function refreshNodes(): void {
         const newSinks = [];
         const newSources = [];
@@ -228,7 +238,7 @@ Singleton {
         id: beatTracker
     }
 
-    IpcHandler {
+    InternalIpc.Handler {
         function cycleOutput(): void {
             root.cycleNextAudioOutput();
         }
