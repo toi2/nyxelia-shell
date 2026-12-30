@@ -1,7 +1,7 @@
 # Based on the MiDNight PKGBUILD by deeadly
 
 pkgname='nyxelia-shell'
-pkgver=2.6.0
+pkgver=2.7.0
 pkgrel=1
 pkgdesc="Nyxelia, a night-themed desktop shell for Hyprland (fork of MiDNight and Caelestia Shell)"
 arch=('x86_64' 'aarch64')
@@ -11,8 +11,10 @@ license=('GPL-3.0-only')
 depends=(
     'bash'
     'fish'
+    'caelestia-lib'
     'glibc'
-    'gcc-libs'
+    'libgcc'
+    'libstdc++'
     'qt6-base'
     'qt6-declarative'
     'qt6-imageformats'
@@ -31,7 +33,6 @@ depends=(
     'power-profiles-daemon'
     'ttf-rubik-vf'
     'ttf-cascadia-code-nerd'
-    'swappy'
     'libqalculate'
     'qt6-m3shapes'
 )

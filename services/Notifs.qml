@@ -149,7 +149,7 @@ Singleton {
             property int urgency: 1
             property bool resident: true
             property bool hasActionIcons: false
-            property list<QtObject> actions
+            property list<var> actions
             property bool tracked
 
             signal closed

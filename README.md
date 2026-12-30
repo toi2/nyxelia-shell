@@ -54,7 +54,7 @@ Nyxelia replaces the Caelestia and MiDNight packages. Some dependencies are in t
 AUR helper, then build the CLI and the shell:
 
 ```sh
-paru -S --needed quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf python-materialyoucolor
+paru -S --needed caelestia-lib ftxui quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf
 
 git clone https://github.com/toi2/nyxelia-cli.git
 (cd nyxelia-cli/packaging && makepkg -si)
@@ -63,11 +63,12 @@ git clone https://github.com/toi2/nyxelia-shell.git
 (cd nyxelia-shell/packaging && makepkg -si)
 ```
 
-Then start it with `nyxelia shell -d`.
+Then start it with `nyxelia shell start -d`.
 
 <details><summary id="dependencies">Dependencies</summary>
 
 -   [`nyxelia-cli`](https://github.com/toi2/nyxelia-cli)
+-   [`caelestia-lib`](https://github.com/caelestia-dots/lib)
 -   [`quickshell-git`](https://quickshell.outfoxxed.me) - this has to be the git version, not the latest tagged version
 -   [`ddcutil`](https://github.com/rockowitz/ddcutil)
 -   [`brightnessctl`](https://github.com/Hummer12007/brightnessctl)
@@ -117,6 +118,8 @@ All keybinds are accessible via Hyprland [global shortcuts](https://wiki.hypr.la
 | `caelestia:windowSwitcher` | Open window switcher |
 | `caelestia:keybinds` | Open keybinds list |
 | `caelestia:wallpaper` | Open wallpaper picker |
+| `caelestia:screenshot` | Select a region and edit the screenshot |
+| `caelestia:screenshotClip` | Select a region and copy the screenshot |
 | `caelestia:showall` | Toggle all UI elements |
 | `caelestia:terminal` | Toggle terminal drawer |
 
@@ -198,7 +201,7 @@ If you're moving from Caelestia Shell, you may need to update your `shell.json` 
 
 ## Usage
 
-You can start the shell by running `nyxelia shell -d` (preferred) or `qs -c caelestia -n -d`.
+You can start the shell by running `nyxelia shell start -d` (preferred) or `qs -c caelestia -n -d`.
 You may omit `-d` from the command to keep the shell attached to the current terminal if necessary,
 though you likely want it to be detached (so it doesn't close when the terminal is closed).
 
@@ -212,13 +215,13 @@ If using the entire caelestia dots, the keybinds are already configured for you.
 Otherwise, [this file](https://github.com/caelestia-dots/caelestia/blob/main/hypr/hyprland/keybinds.lua#L52-L67)
 contains an example on how to use global shortcuts.
 
-All IPC commands can be accessed via `caelestia shell ...`, for example:
+All IPC commands can be accessed via `nyxelia shell ipc ...`, for example:
 
 ```sh
-caelestia shell mpris getActive trackTitle
+nyxelia shell ipc mpris getActive trackTitle
 ```
 
-You can view the list of available IPC commands by running `caelestia shell -s`.
+You can view the list of available IPC commands by running `nyxelia shell ipc show`.
 
 ### PFP/Wallpapers
 
@@ -226,11 +229,11 @@ The profile picture for the dashboard is read from the file `~/.face`. You can s
 or by manually copying or symlinking your image to the path.
 
 The wallpapers for the wallpaper switcher are read from `~/Pictures/Wallpapers`
-by default. To change it, modify `paths.wallpaperDir` in `~/.config/caelestia/shell.json`.
+by default. To change it, modify `paths.wallpapersDir` in `~/.config/caelestia/config.json`.
 
 To set the wallpaper, you can type `>wallpaper` in the launcher to open the wallpaper switcher.
-Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
-Use `caelestia wallpaper -h` for more info about this command.
+Alternatively, you can also use `nyxelia wallpaper set <path_to_wallpaper>` to set the wallpaper directly.
+Use `nyxelia wallpaper -h` for more info about this command.
 
 ### Logo
 
@@ -244,7 +247,19 @@ nyxelia update
 ```
 
 This updates the system (`paru -Syu` or `yay -Syu`), then rebuilds Nyxelia if there is a new version, then updates the
-Caelestia dotfiles if you use them. The dotfiles stay on the last version that works with Nyxelia's CLI.
+Caelestia dotfiles if you use them.
+
+### From version 2.6 or older
+
+Version 2.7 needs two new packages from the AUR. Install them once before updating:
+
+```sh
+paru -S --needed caelestia-lib ftxui
+nyxelia update
+```
+
+The settings of the old CLI are moved to `~/.config/caelestia/config.json` on the first start, and old keybinds
+(`caelestia shell -d`, `caelestia:screenshotFreeze`, ...) keep working.
 
 ## Uninstalling
 
@@ -298,8 +313,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `lock`: `enabled`, `enableFaceAuth`, `enableFprint`, `faceAuthProvider`, `maxFaceAuthTries`, `maxFprintTries`, `triggerFaceAuthOnWake`
 > - `nexus`: `networkRescanInterval`
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
-> - `paths`: `lyricsDir`, `wallpaperDir`
-> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
+> - `paths`: `lyricsDir`
+> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `visualiserBars`, `weatherLocation`, `weatherUnits`
 > - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`
 >
 > </details>
@@ -1077,7 +1092,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "clipboard": false,
             "emoji": false,
             "schemes": false,
-            "variants": false,
             "wallpapers": false
         },
         "vimKeybinds": false
@@ -1125,8 +1139,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "lyricsDir": "/home/dim/Music/Lyrics/",
         "mediaGif": "root:/assets/bongocat.gif",
         "noNotifsPic": "root:/assets/dino.png",
-        "sessionGif": "root:/assets/kurukuru.gif",
-        "wallpaperDir": "/home/dim/Pictures/Wallpapers"
+        "sessionGif": "root:/assets/kurukuru.gif"
     },
     "services": {
         "weatherLocation": "",
@@ -1147,7 +1160,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "to": "YT Music"
             }
         ],
-        "smartScheme": true,
         "useFahrenheit": true,
         "useFahrenheitPerformance": false,
         "useTwelveHourClock": true,
@@ -1369,12 +1381,12 @@ If there is no corresponding option, make feature request.
 
 ### How do I make my colour scheme change to match my wallpaper?
 
-Set a wallpaper via `>wallpaper` in the launcher or `caelestia wallpaper`, and set the scheme to the dynamic scheme via 
-`>scheme` in the launcher or `caelestia scheme set`, e.g.:
+Set a wallpaper via `>wallpaper` in the launcher or `nyxelia wallpaper set`, and set the scheme to the dynamic scheme via 
+`>scheme` in the launcher or `nyxelia scheme set`, e.g.:
 
 ```sh
-caelestia wallpaper -f <path_to_wallpaper>
-caelestia scheme set -n dynamic
+nyxelia wallpaper set <path_to_wallpaper>
+nyxelia scheme set -n dynamic
 ```
 
 ### My wallpapers aren't showing up in the launcher!

@@ -73,7 +73,7 @@ PageBase {
                     Layout.preferredWidth: 200
                     Layout.preferredHeight: 32
                     radius: Tokens.rounding.small
-                    color: Colours.layer(Colours.palette.surfaceVariant, 2)
+                    color: Colours.layer(Colours.palette.surfaceContainerHigh, 2)
                     
                     StyledTextField {
                         id: customInput

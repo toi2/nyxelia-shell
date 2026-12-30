@@ -127,6 +127,40 @@ Scope {
         }
     }
 
+    // The CLI does the saving, copying and notifying. The screen is always frozen while selecting, so the Freeze
+    // variants are only kept for existing keybinds
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "screenshot"
+        description: "Take a screenshot of a region"
+        onPressed: Quickshell.execDetached(["caelestia", "screenshot", "region", "-e"])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "screenshotFreeze"
+        description: "Take a screenshot of a region"
+        onPressed: Quickshell.execDetached(["caelestia", "screenshot", "region", "-e"])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "screenshotClip"
+        description: "Copy a screenshot of a region"
+        onPressed: Quickshell.execDetached(["caelestia", "screenshot", "region", "-c"])
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "screenshotFreezeClip"
+        description: "Copy a screenshot of a region"
+        onPressed: Quickshell.execDetached(["caelestia", "screenshot", "region", "-c"])
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
