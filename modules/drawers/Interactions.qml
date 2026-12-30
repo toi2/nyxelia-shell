@@ -23,7 +23,10 @@ CustomMouseArea {
     property bool dashboardShortcutActive
     property bool osdShortcutActive
     property bool utilitiesShortcutActive
-    property bool sidebarShortcutActive
+    // Only a sidebar opened by hovering closes when the cursor leaves it. Opened any other way, it stays.
+    property bool sidebarOpenedByHover
+    // The cursor has been over the OSD, so going past it to the screen edge opens the sidebar
+    property bool sidebarArmed
 
     readonly property bool isBarHorizontal: Config.bar.position === "top" || Config.bar.position === "bottom"
 
@@ -122,6 +125,47 @@ CustomMouseArea {
         return y > screen.height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
     }
 
+    function inScreenEdge(x: real): bool {
+        const edge = Math.max(Config.border.minThickness, borderThickness);
+        return Config.bar.position === "right" ? x < edge : x >= screen.width - edge;
+    }
+
+    // The OSD has no height while closed, so use a fixed zone around the middle of the edge to open it
+    function inOsdZone(x: real, y: real): bool {
+        if (inRightPanel(panels.osdWrapper, x, y))
+            return true;
+        const centre = panels.topMargin + panels.osdWrapper.y + panels.osdWrapper.height / 2;
+        return inScreenEdge(x) && Math.abs(y - centre) <= Tokens.sizes.osd.sliderHeight;
+    }
+
+    function inSidebarArea(x: real, y: real): bool {
+        return inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y) || inRightPanel(panels.utilities, x, y);
+    }
+
+    // Two steps: the middle of the edge opens the OSD, then going past the OSD to the edge opens the sidebar
+    function updateSidebarHover(x: real, y: real): void {
+        if (!Config.sidebar.showOnHover || !Config.sidebar.enabled || pressed)
+            return;
+
+        if (screenState.sidebar) {
+            sidebarArmed = false;
+            if (sidebarOpenedByHover && !inScreenEdge(x) && !inSidebarArea(x, y))
+                screenState.sidebar = false;
+            return;
+        }
+
+        const inZone = inOsdZone(x, y);
+        if (!inZone) {
+            sidebarArmed = false;
+        } else if (!inScreenEdge(x)) {
+            sidebarArmed = screenState.osd;
+        } else if (sidebarArmed || !Config.osd.enabled || !Config.osd.showOnHover) {
+            sidebarArmed = false;
+            sidebarOpenedByHover = true;
+            screenState.sidebar = true;
+        }
+    }
+
     function onWheel(event: WheelEvent): void {
         if (fullscreen)
             return;
@@ -155,7 +199,8 @@ CustomMouseArea {
             if (Config.bar.showOnHover && !popoutCloseTimer.running)
                 bar.isHovered = false;
 
-            if (Config.sidebar.showOnHover && !sidebarShortcutActive)
+            sidebarArmed = false;
+            if (sidebarOpenedByHover)
                 screenState.sidebar = false;
         }
     }
@@ -205,7 +250,7 @@ CustomMouseArea {
 
         if (panels.sidebar.offsetScale === 1) {
             // Show osd on hover
-            const inOsdArea = inRightPanel(panels.osdWrapper, x, y);
+            const inOsdArea = inOsdZone(x, y);
             const showOsd = inOsdArea && (Config.osd.showOnHover || screenState.osd);
 
             // Always update visibility based on hover if not in shortcut mode
@@ -219,14 +264,6 @@ CustomMouseArea {
             }
 
             const showSidebar = Config.bar.position === "right" ? pressed && dragStart.x < Math.max(Config.border.minThickness, panels.leftMargin + panels.sidebar.x + panels.sidebar.width) : pressed && dragStart.x > Math.min(screen.width - Config.border.minThickness, panels.leftMargin + panels.sidebar.x);
-
-            // Show sidebar on hover (top-right corner, bounded by notification panel height)
-            if (Config.sidebar.showOnHover && Config.sidebar.enabled) {
-                const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
-                const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
-                if (showSidebarHover && !screenState.sidebar)
-                    screenState.sidebar = true;
-            }
 
             // Show/hide session on drag
             if (pressed && inRightPanel(panels.sessionWrapper, dragStart.x, dragStart.y) && withinPanelHeight(panels.sessionWrapper, x, y)) {
@@ -273,26 +310,12 @@ CustomMouseArea {
                     screenState.session = false;
             }
 
-            // Show/hide sidebar on hover
-            if (Config.sidebar.showOnHover && Config.sidebar.enabled && !pressed) {
-                const sidebarTriggerY = Math.max(Config.sidebar.minHoverThreshold, panels.notifications.y + panels.notifications.height + borderThickness);
-                const showSidebarHover = x > Math.min(width - Config.border.minThickness, bar.implicitWidth + panels.sidebar.x) && y <= sidebarTriggerY;
-                if (showSidebarHover && !screenState.sidebar) {
-                    screenState.sidebar = true;
-                } else if (!sidebarShortcutActive) {
-                    const inSidebarArea = inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y) || inRightPanel(panels.utilities, x, y);
-                    if (!inSidebarArea)
-                        screenState.sidebar = false;
-                } else if (showSidebarHover) {
-                    // If hovering over sidebar area while in shortcut mode, transition to hover control
-                    sidebarShortcutActive = false;
-                }
-            }
-
             // Hide sidebar on drag
             if (pressed && inRightPanel(panels.sidebar, dragStart.x, 0) && (Config.bar.position === "right" ? dragX < -Config.sidebar.dragThreshold : dragX > Config.sidebar.dragThreshold))
                 screenState.sidebar = false;
         }
+
+        updateSidebarHover(x, y);
 
         // Show launcher on hover, or show/hide on drag if hover is disabled
         if (Config.launcher.showOnHover) {
@@ -389,7 +412,6 @@ CustomMouseArea {
                 root.dashboardShortcutActive = false;
                 root.osdShortcutActive = false;
                 root.utilitiesShortcutActive = false;
-                root.sidebarShortcutActive = false;
 
                 // Also hide dashboard and OSD if they're not being hovered
                 const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
@@ -425,7 +447,7 @@ CustomMouseArea {
                 if (!root.Config.osd.showOnHover) {
                     root.osdShortcutActive = true;
                 } else {
-                    const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
+                    const inOsdArea = root.containsMouse && root.inOsdZone(root.mouseX, root.mouseY);
                     if (!inOsdArea) {
                         root.osdShortcutActive = true;
                     }
@@ -450,15 +472,8 @@ CustomMouseArea {
         }
 
         function onSidebarChanged() {
-            if (root.screenState.sidebar) {
-                // Sidebar became visible, immediately check if this should be shortcut mode
-                const inSidebarArea = root.inRightPanel(root.panels.sidebar, root.mouseX, root.mouseY) || root.inRightPanel(root.panels.sessionWrapper, root.mouseX, root.mouseY) || root.inRightPanel(root.panels.utilities, root.mouseX, root.mouseY);
-                if (!inSidebarArea)
-                    root.sidebarShortcutActive = true;
-            } else {
-                // Sidebar hidden, clear shortcut flag
-                root.sidebarShortcutActive = false;
-            }
+            if (!root.screenState.sidebar)
+                root.sidebarOpenedByHover = false;
         }
 
         target: root.screenState
