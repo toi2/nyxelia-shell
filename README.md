@@ -6,6 +6,8 @@
 
 A night-themed desktop shell for Hyprland, continuing MiDNight and kept in sync with Caelestia.
 
+<img src=".github/screenshots/desktop.webp" alt="Nyxelia desktop with the Nyx wallpaper and clock">
+
 </div>
 
 Nyxelia is a fork of [MiDNight Shell](https://github.com/dim-ghub/midnight-shell) by DiM, which was discontinued and is
@@ -18,6 +20,14 @@ Caelestia's updates. Currently synced with **Caelestia Shell v2.6.0**.
 
 > [!IMPORTANT]
 > Please report problems [here](https://github.com/toi2/nyxelia-shell/issues), not to MiDNight or Caelestia.
+
+## Screenshots
+
+| Launcher | Dashboard |
+|---|---|
+| ![App launcher](.github/screenshots/launcher.webp) | ![Dashboard with calendar, weather and media](.github/screenshots/dashboard.webp) |
+| **Notifications** | **Settings** |
+| ![Notification sidebar](.github/screenshots/sidebar.webp) | ![Nexus settings app](.github/screenshots/nexus.webp) |
 
 ## Features
 
