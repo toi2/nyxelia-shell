@@ -136,6 +136,7 @@ ColumnLayout {
             implicitHeight: parent.implicitHeight
 
             value: Audio.volume
+            to: GlobalConfig.services.maxVolume
             onInteraction: v => Audio.setVolume(v)
             onReleased: v => Audio.playEffectTick()
         }

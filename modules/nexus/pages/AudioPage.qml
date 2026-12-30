@@ -41,6 +41,7 @@ PageBase {
             label: Tr.trCtx("Output", "audio output")
             valueLabel: Strings.percentOne(value)
             value: Audio.volume
+            to: GlobalConfig.services.maxVolume
             enabled: !Audio.muted
             onMoved: v => Audio.setVolume(v)
             onReleased: v => Audio.playEffectTick()
@@ -69,6 +70,7 @@ PageBase {
             label: Tr.trCtx("Input", "audio input")
             valueLabel: Strings.percentOne(value)
             value: Audio.sourceVolume
+            to: GlobalConfig.services.maxVolume
             enabled: !Audio.sourceMuted
             onMoved: v => Audio.setSourceVolume(v)
             onReleased: v => Audio.playEffectTick()
