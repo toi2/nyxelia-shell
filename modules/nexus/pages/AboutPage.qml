@@ -80,7 +80,7 @@ PageBase {
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: Tokens.spacing.small
-                    text: qsTr("by toi2 • Basically Caelestia on steroids 💪")
+                    text: qsTr("by toi2 • Basically Caelestia on steroids")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.label.medium
                     opacity: 0.8

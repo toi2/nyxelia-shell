@@ -230,10 +230,11 @@ distro's icon, or to an icon name or image path for your own.
 ## Updating
 
 ```sh
-cd nyxelia-shell
-git pull
-cd packaging && makepkg -si
+nyxelia update
 ```
+
+This updates the system (`paru -Syu` or `yay -Syu`), then rebuilds Nyxelia if there is a new version, then updates the
+Caelestia dotfiles if you use them. The dotfiles stay on the last version that works with Nyxelia's CLI.
 
 ## Uninstalling
 
