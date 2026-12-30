@@ -31,6 +31,8 @@ Singleton {
         return groups;
     }
 
+    property bool firstStart
+
     property alias weVolume: weAdapter.volume
     property alias weSilent: weAdapter.silent
 
@@ -84,8 +86,23 @@ Singleton {
         CUtils.mkdirp(`${Paths.state}/wallpaper`);
 
         // First start: greet with Nyx rather than the library's default
-        if (!CUtils.fileExists(`${Paths.state}/wallpaper/path.txt`))
+        if (!CUtils.fileExists(`${Paths.state}/wallpaper/path.txt`)) {
+            firstStart = !CUtils.fileExists(`${Paths.state}/scheme.json`);
             Wallpapers.setWallpaper(Quickshell.shellPath("assets/wallpaper.webp"));
+        }
+    }
+
+    // ...and take the colours from it
+    Connections {
+        function onAnalysisDone(): void {
+            if (Wallpapers.current !== Quickshell.shellPath("assets/wallpaper.webp"))
+                return;
+            root.firstStart = false;
+            Colours.setScheme("dynamic", "tonalspot");
+        }
+
+        target: Wallpapers
+        enabled: root.firstStart
     }
 
     Timer {
