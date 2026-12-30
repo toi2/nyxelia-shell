@@ -130,9 +130,9 @@ CustomMouseArea {
         return Config.bar.position === "right" ? x < edge : x >= screen.width - edge;
     }
 
-    // The OSD has no height while closed, so use a fixed zone around the middle of the edge to open it
+    // While closed, the OSD opens from a fixed zone around the middle of the edge
     function inOsdZone(x: real, y: real): bool {
-        if (inRightPanel(panels.osdWrapper, x, y))
+        if (screenState.osd && inRightPanel(panels.osdWrapper, x, y))
             return true;
         const centre = panels.topMargin + panels.osdWrapper.y + panels.osdWrapper.height / 2;
         return inScreenEdge(x) && Math.abs(y - centre) <= Tokens.sizes.osd.sliderHeight;
@@ -142,7 +142,8 @@ CustomMouseArea {
         return inRightPanel(panels.sidebar, x, y) || inRightPanel(panels.sessionWrapper, x, y) || inRightPanel(panels.utilities, x, y);
     }
 
-    // Two steps: the middle of the edge opens the OSD, then going past the OSD to the edge opens the sidebar
+    // The edge opens the sidebar, except for its middle, which takes two steps: it opens the OSD first,
+    // then going past the OSD to the edge opens the sidebar
     function updateSidebarHover(x: real, y: real): void {
         if (!Config.sidebar.showOnHover || !Config.sidebar.enabled || pressed)
             return;
@@ -155,11 +156,11 @@ CustomMouseArea {
         }
 
         const inZone = inOsdZone(x, y);
-        if (!inZone) {
+        if (!inScreenEdge(x)) {
+            sidebarArmed = inZone && screenState.osd;
+        } else if (inBarArea(x, y)) {
             sidebarArmed = false;
-        } else if (!inScreenEdge(x)) {
-            sidebarArmed = screenState.osd;
-        } else if (sidebarArmed || !Config.osd.enabled || !Config.osd.showOnHover) {
+        } else if (!inZone || sidebarArmed || !Config.osd.enabled || !Config.osd.showOnHover) {
             sidebarArmed = false;
             sidebarOpenedByHover = true;
             screenState.sidebar = true;
