@@ -54,7 +54,7 @@ Nyxelia replaces the Caelestia and MiDNight packages. Some dependencies are in t
 AUR helper, then build the CLI and the shell:
 
 ```sh
-paru -S --needed caelestia-lib ftxui quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf
+paru -S --needed caelestia-lib quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf
 
 git clone https://github.com/toi2/nyxelia-cli.git
 (cd nyxelia-cli/packaging && makepkg -si)
@@ -251,10 +251,10 @@ Caelestia dotfiles if you use them.
 
 ### From version 2.6 or older
 
-Version 2.7 needs two new packages from the AUR. Install them once before updating:
+Version 2.7 needs a new package from the AUR. Install it once before updating:
 
 ```sh
-paru -S --needed caelestia-lib ftxui
+paru -S --needed caelestia-lib
 nyxelia update
 ```
 
