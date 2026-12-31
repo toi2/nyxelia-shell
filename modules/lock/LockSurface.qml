@@ -93,6 +93,14 @@ WlSessionLockSurface {
 
         running: true
 
+        // Follow the screen from here on, it can be rotated or resized while locked
+        onFinished: {
+            if (unlockAnim.running)
+                return;
+            lockContent.implicitWidth = Qt.binding(() => lockContent.targetWidth);
+            lockContent.implicitHeight = Qt.binding(() => lockContent.targetHeight);
+        }
+
         Anim {
             target: background
             property: "opacity"
@@ -147,12 +155,12 @@ WlSessionLockSurface {
                 Anim {
                     target: lockContent
                     property: "implicitWidth"
-                    to: root.isPortrait ? lockContent.lockShort : lockContent.lockLong
+                    to: lockContent.targetWidth
                 }
                 Anim {
                     target: lockContent
                     property: "implicitHeight"
-                    to: root.isPortrait ? lockContent.lockLong : lockContent.lockShort
+                    to: lockContent.targetHeight
                 }
             }
         }
@@ -182,8 +190,23 @@ WlSessionLockSurface {
     Component {
         id: screencopyBackground
 
-        ScreencopyView {
-            captureSource: root.screen
+        Item {
+            // Never leave a gap in the background: the desktop would show through it
+            Rectangle {
+                anchors.fill: parent
+                color: Colours.palette.surface
+            }
+
+            // The capture keeps the shape the screen had when it was locked, and the view only
+            // fits it inside itself, so size the view to cover the screen even after a rotation
+            ScreencopyView {
+                readonly property real coverScale: hasContent ? Math.max(parent.width / sourceSize.width, parent.height / sourceSize.height) : 1
+
+                anchors.centerIn: parent
+                width: hasContent ? sourceSize.width * coverScale : parent.width
+                height: hasContent ? sourceSize.height * coverScale : parent.height
+                captureSource: root.screen
+            }
         }
     }
 
@@ -206,6 +229,8 @@ WlSessionLockSurface {
         // Portrait swaps which axis maps to width/height.
         readonly property real lockLong: root.lockHeight * Tokens.sizes.lock.heightMult * Tokens.sizes.lock.ratio
         readonly property real lockShort: root.lockHeight * Tokens.sizes.lock.heightMult
+        readonly property real targetWidth: root.isPortrait ? lockShort : lockLong
+        readonly property real targetHeight: root.isPortrait ? lockLong : lockShort
 
         anchors.centerIn: parent
         implicitWidth: size
@@ -247,8 +272,8 @@ WlSessionLockSurface {
             lockHeight: root.lockHeight
 
             anchors.centerIn: parent
-            width: (root.isPortrait ? lockContent.lockShort : lockContent.lockLong) - Tokens.padding.extraLargeIncreased
-            height: (root.isPortrait ? lockContent.lockLong : lockContent.lockShort) - Tokens.padding.extraLargeIncreased
+            width: lockContent.targetWidth - Tokens.padding.extraLargeIncreased
+            height: lockContent.targetHeight - Tokens.padding.extraLargeIncreased
 
             lock: root
             opacity: 0
