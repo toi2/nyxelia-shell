@@ -143,7 +143,7 @@ StackView {
 
                             required property var modelData
 
-                            implicitWidth: parent.width
+                            implicitWidth: parent?.width ?? 0
                             implicitHeight: childrenItem.implicitHeight
 
                             radius: Tokens.rounding.full
