@@ -25,7 +25,12 @@ Item {
 
     ColumnLayout {
         id: landscapeLayout
-        anchors.fill: parent
+
+        // The text and spacing don't get smaller with the lock, so shrink everything when it doesn't fit
+        anchors.centerIn: parent
+        width: parent.width
+        height: Math.max(parent.height, implicitHeight)
+        scale: parent.height > 0 ? Math.min(1, parent.height / height) : 1
         visible: !root.isPortrait
         spacing: Tokens.spacing.largeIncreased
 
