@@ -16,7 +16,7 @@ QtObject {
 
     property Process reader: Process {
         running: false
-        command: ["cat", "/usr/lib/python3.14/site-packages/caelestia/data/emojis.txt"]
+        command: ["caelestia", "emoji", "list"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const result = [];
@@ -32,6 +32,7 @@ QtObject {
                         continue;
 
                     result.push({
+                        index: i,
                         char: line.substring(0, spaceIdx),
                         name: line.substring(spaceIdx + 1).trim()
                     });
@@ -43,43 +44,29 @@ QtObject {
         }
     }
 
-    property Process freqReader: Process {
-        running: false
-        command: ["test", "-f", Paths.config + "emoji-frequencies.json", "&&", "cat", Paths.config + "emoji-frequencies.json", "||", "echo", "{}"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    root.frequencies = JSON.parse(text) || {};
-                } catch (e) {
-                    root.frequencies = {};
-                }
+    property FileView freqStore: FileView {
+        path: `${Paths.state}/emoji-frequencies.json`
+        printErrors: false
+        onLoaded: {
+            try {
+                root.frequencies = JSON.parse(text()) || {};
+            } catch (e) {
+                root.frequencies = {};
             }
         }
-    }
-
-    property Process freqWriter: Process {
-        running: false
     }
 
     function reload(): void {
         if (_loaded)
             return;
         reader.running = true;
-        loadFrequencies();
-    }
-
-    function loadFrequencies(): void {
-        freqReader.running = true;
-    }
-
-    function saveFrequencies(): void {
-        freqWriter.arguments = ["-echo", JSON.stringify(frequencies), ">", Paths.config + "emoji-frequencies.json"];
-        freqWriter.running = true;
     }
 
     function recordUsage(char: string): void {
-        frequencies[char] = (frequencies[char] || 0) + 1;
-        saveFrequencies();
+        frequencies = Object.assign({}, frequencies, {
+            [char]: (frequencies[char] || 0) + 1
+        });
+        freqStore.setText(JSON.stringify(frequencies));
     }
 
     function getSortedItems(): var {
@@ -96,7 +83,8 @@ QtObject {
             const freqB = frequencies[b.char] || 0;
             if (freqA !== freqB)
                 return freqB - freqA;
-            return 0;
+            // The engine's sort isn't stable
+            return a.index - b.index;
         });
     }
 }
