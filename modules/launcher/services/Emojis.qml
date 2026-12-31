@@ -31,12 +31,23 @@ QtObject {
                     if (spaceIdx < 0)
                         continue;
 
+                    // Single flag letters have no glyph of their own
+                    const name = line.substring(spaceIdx + 1).trim();
+                    if (name.startsWith("regional indicator "))
+                        continue;
+
                     result.push({
-                        index: i,
                         char: line.substring(0, spaceIdx),
-                        name: line.substring(spaceIdx + 1).trim()
+                        name: name
                     });
                 }
+
+                // The list starts with symbols and arrows, put them between the emojis and the Nerd Font icons
+                const firstEmoji = result.findIndex(item => item.char === "😀");
+                const firstIcon = result.findIndex(item => item.name.startsWith("nf-"));
+                if (firstEmoji > 0 && firstIcon > firstEmoji)
+                    result.splice(firstIcon - firstEmoji, 0, ...result.splice(0, firstEmoji));
+                result.forEach((item, i) => item.index = i);
 
                 root.items = result;
                 root._loaded = true;
