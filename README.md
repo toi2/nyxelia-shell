@@ -54,7 +54,7 @@ Nyxelia replaces the Caelestia and MiDNight packages. Some dependencies are in t
 AUR helper, then build the CLI and the shell:
 
 ```sh
-paru -S --needed caelestia-lib quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf
+paru -S --needed caelestia-lib aur/quickshell-git libcava qt6-m3shapes-git ttf-rubik-vf
 
 git clone https://github.com/toi2/nyxelia-cli.git
 (cd nyxelia-cli/packaging && makepkg -si)
