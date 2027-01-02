@@ -35,6 +35,9 @@ depends=(
     'ttf-cascadia-code-nerd'
     'libqalculate'
     'qt6-m3shapes'
+    'python'
+    'curl'
+    'libnotify'
 )
 
 makedepends=(

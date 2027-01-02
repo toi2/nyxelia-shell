@@ -11,6 +11,7 @@ import qs.components.controls
 import qs.components.effects
 import qs.services
 import qs.utils
+import qs.modules.launcher.services as Launcher
 import Quickshell
 import Quickshell.Io
 import M3Shapes
@@ -294,30 +295,155 @@ Item {
     }
     property bool inAgentLoop: false
 
-    function runAgentCommand(cmd, type) {
-        var processQml = "import QtQuick\n" +
-                         "import Quickshell.Io\n" +
-                         "Process {\n" +
-                         "    id: proc\n" +
-                         "    command: [\"sh\", \"-c\", " + JSON.stringify(cmd) + "]\n" +
-                         "    property string outStr: \"\"\n" +
-                         "    property string errStr: \"\"\n" +
-                         "    property bool hasExited: false\n" +
-                                                  "    property int exitCode: 0\n" +
-                         "    property bool outFinished: false\n" +
-                         "    property bool errFinished: false\n" +
-                         "    function checkDone() {\n" +
-                         "        if (hasExited && outFinished && errFinished) {\n" +
-                         "            root.handleAgentProcessResult(" + JSON.stringify(type) + ", proc.outStr, proc.errStr, " + JSON.stringify(cmd) + ", proc.exitCode);\n" +
-                         "            proc.destroy();\n" +
-                         "        }\n" +
-                         "    }\n" +
-                         "    stdout: StdioCollector { onStreamFinished: { proc.outStr = text || \"\"; proc.outFinished = true; proc.checkDone(); } }\n" +
-                         "    stderr: StdioCollector { onStreamFinished: { proc.errStr = text || \"\"; proc.errFinished = true; proc.checkDone(); } }\n" +
-                         "    onExited: code => { proc.exitCode = code; proc.hasExited = true; proc.checkDone(); }\n" +
-                         "}";
-        var obj = Qt.createQmlObject(processQml, root, "agentProcess");
-        obj.running = true;
+    // Runs a command for the AI. Its arguments are chosen by the AI, which may be following
+    // instructions from a web page, so they have to stay separate arguments: never use a shell here.
+    function runAgentCommand(command: list<string>, type: string): void {
+        agentProcess.createObject(root, {
+            "command": command,
+            "type": type
+        }).running = true;
+    }
+
+    // The result of a tool that didn't need a command
+    function recordToolFailure(toolName: string, reason: string): void {
+        recordToolResult(toolName, "TOOL FAILED. Do not retry this call.\nError: " + reason);
+    }
+
+    // Splits text into arguments the way a shell does, without running or expanding anything.
+    // Returns null if a quote is left open.
+    function splitArgs(text: string): var {
+        const args = [];
+        let current = "";
+        let inArg = false;
+        let quote = "";
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (ch === "\\" && quote !== "'" && i + 1 < text.length) {
+                current += text[++i];
+                inArg = true;
+            } else if (quote) {
+                if (ch === quote)
+                    quote = "";
+                else
+                    current += ch;
+            } else if (ch === "'" || ch === "\"") {
+                quote = ch;
+                inArg = true;
+            } else if (/\s/.test(ch)) {
+                if (inArg)
+                    args.push(current);
+                current = "";
+                inArg = false;
+            } else {
+                current += ch;
+                inArg = true;
+            }
+        }
+        if (quote)
+            return null;
+        if (inArg)
+            args.push(current);
+        return args;
+    }
+
+    // app, which can run any command, is left out on purpose
+    readonly property list<string> agentSubcommands: ["shell", "toggle", "scheme", "search", "screenshot", "record", "clipboard", "emoji", "wallpaper", "install", "update"]
+
+    function runCaelestiaCommand(toolName: string, text: string): void {
+        const args = splitArgs(text);
+        if (!args || args.length === 0) {
+            recordToolFailure(toolName, "The command is empty or has an unfinished quote.");
+        } else if (!agentSubcommands.includes(args[0])) {
+            recordToolFailure(toolName, "The subcommand has to be one of: " + agentSubcommands.join(", ") + ".");
+        } else if ((args[0] === "install" || args[0] === "update") && args.length > 1) {
+            // --source would install from any address
+            recordToolFailure(toolName, args[0] + " can't be used with arguments here. The user can run it in a terminal.");
+        } else {
+            runningToolsCount++;
+            runAgentCommand(["caelestia", ...args], "exec_" + toolName);
+        }
+    }
+
+    function findApp(name: string): DesktopEntry {
+        const wanted = name.trim().toLowerCase();
+        if (!wanted)
+            return null;
+
+        const tests = [e => e.name.toLowerCase() === wanted, e => e.id.toLowerCase() === wanted, e => e.id.toLowerCase().split(".").pop() === wanted, e => e.name.toLowerCase().startsWith(wanted), e => e.name.toLowerCase().includes(wanted), e => e.genericName.toLowerCase().includes(wanted)];
+        const apps = [...DesktopEntries.applications.values].sort((a, b) => a.name.length - b.name.length);
+        for (const test of tests) {
+            const found = apps.find(test);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    Component {
+        id: agentProcess
+
+        Process {
+            id: proc
+
+            required property string type
+            property int exitCode
+            property bool hasExited
+            property bool outFinished
+            property bool errFinished
+
+            function checkDone(): void {
+                if (!hasExited || !outFinished || !errFinished)
+                    return;
+                root.handleAgentProcessResult(type, out.text, err.text, command.join(" "), exitCode);
+                destroy();
+            }
+
+            environment: ({
+                    PYTHONIOENCODING: "utf8"
+                })
+            stdout: StdioCollector {
+                id: out
+
+                onStreamFinished: {
+                    proc.outFinished = true;
+                    proc.checkDone();
+                }
+            }
+            stderr: StdioCollector {
+                id: err
+
+                onStreamFinished: {
+                    proc.errFinished = true;
+                    proc.checkDone();
+                }
+            }
+            onExited: code => {
+                exitCode = code;
+                hasExited = true;
+                checkDone();
+            }
+            onRunningChanged: {
+                // There is no exit when the program couldn't be started
+                if (!running && !hasExited) {
+                    root.handleAgentProcessResult(type, "", command[0] + " could not be started. Is it installed?", command.join(" "), 127);
+                    destroy();
+                }
+            }
+        }
+    }
+
+    Component {
+        id: agentTimer
+
+        Timer {
+            required property string message
+
+            running: true
+            onTriggered: {
+                Quickshell.execDetached(["notify-send", "--", "Orion Timer", message]);
+                destroy();
+            }
+        }
     }
 
     property int runningToolsCount: 0
@@ -1188,42 +1314,57 @@ Item {
                                     var toolName = calls[t].name;
                                     var args = calls[t].args;
                                     
-                                    if (toolName === "web_search" || toolName === "read_webpage" || toolName === "open_app" || toolName === "get_weather" || toolName === "caelestia_command") {
-                                        runningToolsCount++;
-                                    }
-                                    
                                     if (toolName === "web_search") {
                                         currentActionText = "Searching the web...";
-                                        var query = args.query;
-                                        var page = args.page || 1;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + Quickshell.shellDir + '/assets/scripts/orion_search.py" --mode search --query "' + query.replace(new RegExp("\"", "g"), '\"') + '" --page ' + page, "exec_" + toolName);
+                                        var query = String(args.query || "").trim();
+                                        var page = Math.floor(Number(args.page || 1));
+                                        if (!query) {
+                                            recordToolFailure(toolName, "The search query is empty.");
+                                        } else if (!(page >= 1 && page <= 10)) {
+                                            recordToolFailure(toolName, "The page has to be a number from 1 to 10.");
+                                        } else {
+                                            runningToolsCount++;
+                                            runAgentCommand(["python3", Quickshell.shellDir + "/assets/scripts/orion_search.py", "--mode", "search", "--query=" + query, "--page", String(page)], "exec_" + toolName);
+                                        }
                                     } else if (toolName === "read_webpage") {
                                         currentActionText = "Reading webpage...";
-                                        var url = args.url;
-                                        runAgentCommand('PYTHONIOENCODING=utf8 python3 "' + Quickshell.shellDir + '/assets/scripts/orion_search.py" --mode read --url "' + url.replace(new RegExp("\"", "g"), '\"') + '"', "exec_" + toolName);
+                                        var url = String(args.url || "").trim();
+                                        if (!/^https?:\/\/[^\s]+$/i.test(url)) {
+                                            recordToolFailure(toolName, "Only full http:// and https:// URLs can be read.");
+                                        } else {
+                                            runningToolsCount++;
+                                            runAgentCommand(["python3", Quickshell.shellDir + "/assets/scripts/orion_search.py", "--mode", "read", "--url=" + url], "exec_" + toolName);
+                                        }
                                     } else if (toolName === "open_app") {
                                         currentActionText = "Opening app...";
-                                        var app = args.app_name;
-                                        runAgentCommand('grep -i -m 1 "^Exec=" $(find /usr/share/applications ~/.local/share/applications -name "*.desktop" -exec grep -il "Name=.*' + app.replace(new RegExp("\"", "g"), '\"') + '" {} \;) | cut -d "=" -f 2- | sed "s/ %[a-zA-Z]//g" | xargs -I {} sh -c "{} & disown"', "exec_" + toolName);
+                                        var app = findApp(String(args.app_name || ""));
+                                        if (app) {
+                                            Launcher.Apps.launch(app);
+                                            recordToolResult(toolName, "Opened " + app.name + ".");
+                                        } else {
+                                            recordToolFailure(toolName, "No installed app has this name.");
+                                        }
                                     } else if (toolName === "set_timer") {
                                         currentActionText = "Setting timer...";
-                                        var secs = args.seconds || 5;
-                                        var msg = args.message || "Timer finished";
-                                        var safeMsg = msg.replace(new RegExp("\"", "g"), '\"');
-                                        var timerQml = "import QtQuick; Timer { interval: " + (secs * 1000) + "; running: true; onTriggered: { root.runAgentCommand('notify-send \"Orion Timer\" \"" + safeMsg + "\"', \"timer_trigger\"); destroy(); } }";
-                                        Qt.createQmlObject(timerQml, root, "timer_" + Date.now());
-                                        recordToolResult("set_timer", "Timer successfully set for " + secs + " seconds in the background.");
+                                        var secs = Math.round(Number(args.seconds || 5));
+                                        // The interval is in milliseconds and has to fit in 32 bits
+                                        if (!(secs >= 1 && secs <= 2147483)) {
+                                            recordToolFailure(toolName, "The time has to be a number of seconds from 1 to 2147483.");
+                                        } else {
+                                            agentTimer.createObject(root, {
+                                                "interval": secs * 1000,
+                                                "message": String(args.message || "Timer finished")
+                                            });
+                                            recordToolResult(toolName, "Timer successfully set for " + secs + " seconds in the background.");
+                                        }
                                     } else if (toolName === "get_weather") {
                                         currentActionText = "Checking weather...";
-                                        var loc = args.location;
-                                        runAgentCommand('curl -s "wttr.in/' + loc.replace(new RegExp("\"", "g"), '\"') + '?0T"', "exec_" + toolName);
+                                        var loc = String(args.location || "").trim();
+                                        runningToolsCount++;
+                                        runAgentCommand(["curl", "-sS", "--max-time", "20", "https://wttr.in/" + encodeURIComponent(loc) + "?0T"], "exec_" + toolName);
                                     } else if (toolName === "caelestia_command") {
                                         currentActionText = "Running caelestia...";
-                                        var subcmd = args.subcommand || "";
-                                        var subargs = args.args || "";
-                                        var cmd = "caelestia " + subcmd;
-                                        if (subargs) cmd += " " + subargs;
-                                        runAgentCommand(cmd, "exec_" + toolName);
+                                        runCaelestiaCommand(toolName, String(args.subcommand || "") + " " + String(args.args || ""));
                                     }
                                 }
                                 
@@ -1359,12 +1500,12 @@ Item {
                     "type": "function",
                     "function": {
                         "name": "web_search",
-                        "description": "Searches the web using a headless Firefox browser. Returns the top 5 results with snippets and URLs. Requires the Playwright Firefox browser; if the call fails, tell the user to run: playwright install firefox.",
+                        "description": "Searches the web with DuckDuckGo. Returns 5 results per page with titles, URLs and snippets.",
                         "parameters": {
                             "type": "object",
                             "properties": {
                                 "query": { "type": "string", "description": "The search query" },
-                                "page": { "type": "number", "description": "The page number to fetch (1-indexed, default is 1)" }
+                                "page": { "type": "number", "description": "The page number to fetch (1 to 10, default is 1)" }
                             },
                             "required": ["query"]
                         }
@@ -1374,11 +1515,11 @@ Item {
                     "type": "function",
                     "function": {
                         "name": "read_webpage",
-                        "description": "Navigates to a specific URL and returns the main text content of the page.",
+                        "description": "Downloads a web page and returns its main text content. Pages that need JavaScript may come back empty.",
                         "parameters": {
                             "type": "object",
                             "properties": {
-                                "url": { "type": "string", "description": "The absolute URL to read" }
+                                "url": { "type": "string", "description": "The full URL to read, starting with http:// or https://" }
                             },
                             "required": ["url"]
                         }
@@ -1431,7 +1572,7 @@ Item {
                     "type": "function",
                     "function": {
                         "name": "caelestia_command",
-                        "description": "Execute a caelestia CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, resizer, install, update.",
+                        "description": "Execute a caelestia CLI command to manage the system. Valid subcommands: shell, toggle, scheme, search, screenshot, record, clipboard, emoji, wallpaper, install, update. install and update take no arguments. Shell syntax such as pipes and variables does not work.",
                         "parameters": {
                             "type": "object",
                             "properties": {
